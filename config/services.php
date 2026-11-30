@@ -30,4 +30,12 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'sicom' => [
+        'api_token' => env('SICOM_API_TOKEN'),
+    ],
+
+    'executiva' => [
+        'api_token' => env('EXECUTIVA_API_TOKEN'),
+    ],
+
 ];

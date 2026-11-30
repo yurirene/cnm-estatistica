@@ -19,8 +19,6 @@ Route::group(['middleware' => ['auth', 'auth-sistema'], 'prefix' => 'dashboard',
             ->name('sinodais.delete');
         Route::put('/sinodais/{sinodal}/update-info', [SinodalController::class, 'updateInfo'])
             ->name('sinodais.update-info');
-        Route::get('/sinodais/get-ranking', [SinodalController::class, 'getRanking'])
-            ->name('sinodais.get-ranking');
     });
 });
 

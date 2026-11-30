@@ -89,6 +89,8 @@ class ColetorDadosController extends Controller
                     'texto' => 'Formulário removido com sucesso!'
                 ]
             ]);
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e) {
+            throw $e;
         } catch (\Throwable $th) {
             LogErroService::registrarExcecao($th);
             return redirect()->back()->with([

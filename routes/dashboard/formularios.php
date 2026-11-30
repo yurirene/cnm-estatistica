@@ -93,81 +93,23 @@ Route::group(['middleware' => ['auth', 'auth-sistema'], 'prefix' => 'dashboard',
     });
 });
 
-Route::group(
-    [
-        'middleware' => ['auth', 'auth-sistema'],
-        'prefix' => 'dashboard',
-        'as' => 'dashboard.'
-    ],
-    function () {
-        Route::group(
-            ['modulo' => 'formulario-complementar-sinodal'],
-            function ()
-            {
-                Route::resource(
-                    '/formulario-complementar-sinodal',
-                    FormularioComplementarSinodalController::class
-                )->names('formulario-complementar-sinodal');
-                Route::get(
-                    '/formulario-complementar-sinodal/{formulario}/configuracoes',
-                    [FormularioComplementarSinodalController::class, 'configuracoes']
-                )->name('formulario-complementar-sinodal.configuracoes');
-                Route::get(
-                    '/formulario-complementar-sinodal/{formulario}/relatorio',
-                    [FormularioComplementarSinodalController::class, 'relatorio']
-                )->name('formulario-complementar-sinodal.relatorio');
-                Route::put(
-                    '/formulario-complementar-sinodal-configuracoes/{formulario}/update',
-                    [FormularioComplementarSinodalController::class, 'configuracoesUpdate']
-                )->name('formulario-complementar-sinodal.configuracoes-update');
-                Route::get(
-                    '/formulario-complementar-sinodal-configuracoes/{formulario}/export',
-                    [FormularioComplementarSinodalController::class, 'exportExcel']
-                )->name('formulario-complementar-sinodal.relatorio.excel');
-            }
-        );
-    }
-);
+Route::group(['middleware' => ['auth', 'auth-sistema'], 'prefix' => 'dashboard', 'as' => 'dashboard.'], function () {
+    Route::group(['modulo' => 'formulario-complementar-sinodal'], function () {
+        Route::resource('/formulario-complementar-sinodal', FormularioComplementarSinodalController::class)
+            ->only(['index', 'update'])
+            ->parameters(['formulario-complementar-sinodal' => 'formulario'])
+            ->names('formulario-complementar-sinodal');
+    });
+});
 
-Route::group(
-    [
-        'middleware' => ['auth', 'auth-sistema'],
-        'prefix' => 'dashboard',
-        'as' => 'dashboard.'
-    ],
-    function () {
-        Route::group(
-            ['modulo' => 'formulario-complementar-federacao'],
-            function ()
-            {
-                Route::get(
-                    '/formulario-complementar-federacao',
-                    [FormularioComplementarFederacaoController::class, 'index']
-                )->name('formulario-complementar-federacao.index');
-                Route::put(
-                    '/formulario-complementar-federacao/{formulario}/update',
-                    [FormularioComplementarFederacaoController::class, 'update']
-                )->name('formulario-complementar-federacao.update');
-                Route::get(
-                    '/formulario-complementar-federacao/{formulario}/configuracoes',
-                    [FormularioComplementarFederacaoController::class, 'configuracoes']
-                )->name('formulario-complementar-federacao.configuracoes');
-                Route::get(
-                    '/formulario-complementar-federacao/{formulario}/relatorio',
-                    [FormularioComplementarFederacaoController::class, 'relatorio']
-                )->name('formulario-complementar-federacao.relatorio');
-                Route::put(
-                    '/formulario-complementar-federacao-configuracoes/{formulario}/update',
-                    [FormularioComplementarFederacaoController::class, 'configuracoesUpdate']
-                )->name('formulario-complementar-federacao.configuracoes-update');
-                Route::get(
-                    '/formulario-complementar-federacao-configuracoes/{formulario}/export',
-                    [FormularioComplementarFederacaoController::class, 'exportExcel']
-                )->name('formulario-complementar-federacao.relatorio.excel');
-            }
-        );
-    }
-);
+Route::group(['middleware' => ['auth', 'auth-sistema'], 'prefix' => 'dashboard', 'as' => 'dashboard.'], function () {
+    Route::group(['modulo' => 'formulario-complementar-federacao'], function () {
+        Route::resource('/formulario-complementar-federacao', FormularioComplementarFederacaoController::class)
+            ->only(['index', 'update'])
+            ->parameters(['formulario-complementar-federacao' => 'formulario'])
+            ->names('formulario-complementar-federacao');
+    });
+});
 
 Route::group(['middleware' => ['auth', 'auth-sistema'], 'prefix' => 'dashboard', 'as' => 'dashboard.'], function () {
     Route::group(['modulo' => 'comprovante-aci'], function () {

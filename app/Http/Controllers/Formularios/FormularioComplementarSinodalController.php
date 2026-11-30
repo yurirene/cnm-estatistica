@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Formularios;
 
 
-use App\Services\LogErroService;
+use App\Http\Controllers\Concerns\RespondsWithFlash;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateFormularioComplementarRequest;
 use App\Services\Formularios\FormularioComplementarService;
@@ -11,6 +11,8 @@ use Throwable;
 
 class FormularioComplementarSinodalController extends Controller
 {
+    use RespondsWithFlash;
+
     public function index()
     {
         $ano = request()->filled('ano') ? request()->get('ano') : date('Y');
@@ -39,21 +41,9 @@ class FormularioComplementarSinodalController extends Controller
                 FormularioComplementarService::TIPO_FORMULARIO_SINODAL
             );
 
-            return redirect()->route('dashboard.formulario-complementar-sinodal.index')->with([
-                'mensagem' => [
-                    'status' => true,
-                    'texto' => 'Operação realizada com Sucesso!'
-                ]
-            ]);
+            return $this->successRedirect('dashboard.formulario-complementar-sinodal.index');
         } catch (Throwable $th) {
-            LogErroService::registrarExcecao($th);
-            return redirect()->back()->with([
-                'mensagem' => [
-                    'status' => false,
-                    'texto' => 'Algo deu Errado!'
-                ]
-            ])
-            ->withInput();
+            return $this->handleUnexpected($th, 'Algo deu Errado!');
         }
     }
 }

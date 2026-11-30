@@ -11,7 +11,7 @@ A plataforma envia alertas técnicos para um canal/grupo do Telegram sempre que 
 | `TELEGRAM_ERROS_ENABLED` | Não (default `true`) | Desliga todas as notificações de erro |
 | `TELEGRAM_ERROS_EM_LOCAL` | Não (default `false`) | Se `true`, também notifica com `APP_ENV=local` |
 
-O bot iClaudia usa token separado (`TELEGRAM_API_ICLAUDIA_TOKEN`) e **não** é o canal de erros.
+O antigo bot iClaudia/ChatBot foi removido do código; alertas de erro usam apenas `TELEGRAM_BOT_API_*`.
 
 Após alterar o `.env`:
 

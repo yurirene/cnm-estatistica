@@ -114,7 +114,7 @@ class FormularioSinodalController extends Controller
         try {
             $formulario = FormularioSinodalService::getFormulario($ano);
             if (!$formulario) {
-                return redirect()->route('dashboard.formularios-sinodal.index')->with([
+                return redirect()->route('dashboard.formularios-sinodais.index')->with([
                     'mensagem' => [
                         'status' => false,
                         'texto' => 'Preencha o formulário primeiro!'
@@ -127,7 +127,7 @@ class FormularioSinodalController extends Controller
             ]);
         } catch (Throwable $th) {
             LogErroService::registrarExcecao($th);
-            return redirect()->route('dashboard.formularios-sinodal.index')->with([
+            return redirect()->route('dashboard.formularios-sinodais.index')->with([
                 'mensagem' => [
                     'status' => false,
                     'texto' => 'Algo deu Errado!'

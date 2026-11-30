@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Formularios;
 
 
-use App\Services\LogErroService;
+use App\Http\Controllers\Concerns\RespondsWithFlash;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateFormularioComplementarRequest;
 use App\Services\Formularios\FormularioComplementarService;
@@ -11,6 +11,8 @@ use Throwable;
 
 class FormularioComplementarFederacaoController extends Controller
 {
+    use RespondsWithFlash;
+
     public function index()
     {
         $ano = request()->filled('ano') ? request()->get('ano') : date('Y');
@@ -40,21 +42,9 @@ class FormularioComplementarFederacaoController extends Controller
                 FormularioComplementarService::TIPO_FORMULARIO_FEDERACAO
             );
 
-            return redirect()->route('dashboard.formulario-complementar-federacao.index')->with([
-                'mensagem' => [
-                    'status' => true,
-                    'texto' => 'Operação realizada com Sucesso!'
-                ]
-            ]);
+            return $this->successRedirect('dashboard.formulario-complementar-federacao.index');
         } catch (Throwable $th) {
-            LogErroService::registrarExcecao($th);
-            return redirect()->back()->with([
-                'mensagem' => [
-                    'status' => false,
-                    'texto' => 'Algo deu Errado!'
-                ]
-            ])
-            ->withInput();
+            return $this->handleUnexpected($th, 'Algo deu Errado!');
         }
     }
 }
