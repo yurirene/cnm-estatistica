@@ -23,7 +23,6 @@ Conferir no `.env` do servidor antes de cada deploy:
   `secreatria_produtos` / `secretaria_produtos` / `produtos_vendedor` / `produtos_caixa` passam para
   **`secretariado_comum`**. Revisar esses usuários e reatribuir o perfil correto se necessário.
   Exige que a role `secretariado_comum` exista.
-- `2026_11_29_235140_drop_personal_access_tokens` — remove tabela do Sanctum (pacote descontinuado no app).
 
 Após alterar o `.env`:
 

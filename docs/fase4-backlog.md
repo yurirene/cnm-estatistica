@@ -7,7 +7,7 @@ Itens registrados; não devem atrasar releases de segurança/performance.
 | Sistema de produtos/vendas + role + avisos | Removido | Código, rotas, views e tabelas dropadas; users reatribuídos a `secretariado_comum` |
 | Yajra duplicado no `composer.json` | Feito | Mantido meta-package `yajra/laravel-datatables` |
 | PERF-11 generated columns / JSON | Pendente | Exige migration de schema + backfill |
-| Sanctum / expiração de tokens | Removido | Sem consumidores após Linktree; drop `personal_access_tokens` |
+| Sanctum / expiração de tokens | Mantido | Stub `/api/user` + pacote; remoção adiada (CI PHP 8.1 / lock) |
 | Linktree API | Removido | Controller, model, rotas e tabela `link_trees` dropada |
 | Policies só onde IDOR recorrente | Feito | IDORs fechados em Diretorias, Formulários complementares, Sites/Congresso, Categorias |
 | Throttle login | Feito | `RateLimiter` dedicado no login web; `LoginThrottleTest` |
