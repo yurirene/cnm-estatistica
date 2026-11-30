@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\TrocarSenhaRequest;
 use App\Services\LogErroService;
 use App\Services\MapaService;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
@@ -19,24 +19,11 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function trocarSenha(Request $request)
+    public function trocarSenha(TrocarSenhaRequest $request)
     {
-        $usuario = Auth::user();
-        if (!Hash::check($request->antiga_senha, $usuario->password)) {
-            return redirect()->back()->with([
-                'mensagem' => [
-                    'status' => false,
-                    'texto' => 'Senha Antiga Inválida!'
-                ]
-            ]);
-        }
         try {
-            $request->validate([
-                'nova_senha' => ['required', 'string', 'min:8'],
-            ]);
-
             $request->user()->fill([
-                'password' => Hash::make($request->nova_senha),
+                'password' => Hash::make($request->validated()['nova_senha']),
                 'must_change_password' => false,
             ])->save();
 

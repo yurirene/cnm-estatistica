@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+
+use App\Services\LogErroService;
 use App\DataTables\AuxilioPmf\PropostasDataTable;
 use App\Http\Requests\AuxilioPmf\StoreEditalRequest;
 use App\Http\Requests\AuxilioPmf\StorePropostaRequest;
@@ -51,6 +53,7 @@ class AuxilioPmfController extends Controller
 
             return view('dashboard.auxilio-pmf.index', $viewData);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->route('dashboard.home')->with([
                 'mensagem' => [
                     'status' => false,
@@ -81,10 +84,11 @@ class AuxilioPmfController extends Controller
                 ],
             ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
-                    'texto' => $th->getMessage() ?: 'Algo deu Errado!',
+                    'texto' => 'Algo deu Errado!',
                 ],
             ])->withInput();
         }
@@ -113,10 +117,11 @@ class AuxilioPmfController extends Controller
                 ],
             ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
-                    'texto' => $th->getMessage() ?: 'Algo deu Errado!',
+                    'texto' => 'Algo deu Errado!',
                 ],
             ])->withInput();
         }
@@ -138,10 +143,11 @@ class AuxilioPmfController extends Controller
                 ],
             ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
-                    'texto' => $th->getMessage() ?: 'Algo deu Errado!',
+                    'texto' => 'Algo deu Errado!',
                 ],
             ]);
         }
@@ -159,10 +165,11 @@ class AuxilioPmfController extends Controller
                 ],
             ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
-                    'texto' => $th->getMessage() ?: 'Algo deu Errado!',
+                    'texto' => 'Algo deu Errado!',
                 ],
             ]);
         }
@@ -184,10 +191,11 @@ class AuxilioPmfController extends Controller
                 ],
             ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
-                    'texto' => $th->getMessage() ?: 'Algo deu Errado!',
+                    'texto' => 'Algo deu Errado!',
                 ],
             ]);
         }
@@ -209,10 +217,11 @@ class AuxilioPmfController extends Controller
                 ],
             ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
-                    'texto' => $th->getMessage() ?: 'Algo deu Errado!',
+                    'texto' => 'Algo deu Errado!',
                 ],
             ]);
         }
@@ -234,10 +243,11 @@ class AuxilioPmfController extends Controller
                 ],
             ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
-                    'texto' => $th->getMessage() ?: 'Algo deu Errado!',
+                    'texto' => 'Algo deu Errado!',
                 ],
             ]);
         }
@@ -259,10 +269,11 @@ class AuxilioPmfController extends Controller
                 ],
             ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
-                    'texto' => $th->getMessage() ?: 'Algo deu Errado!',
+                    'texto' => 'Algo deu Errado!',
                 ],
             ]);
         }
@@ -284,10 +295,11 @@ class AuxilioPmfController extends Controller
                 ],
             ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
-                    'texto' => $th->getMessage() ?: 'Algo deu Errado!',
+                    'texto' => 'Algo deu Errado!',
                 ],
             ]);
         }

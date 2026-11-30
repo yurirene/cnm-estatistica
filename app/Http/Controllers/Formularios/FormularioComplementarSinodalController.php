@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Formularios;
 
+
+use App\Services\LogErroService;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\UpdateFormularioComplementarRequest;
 use App\Services\Formularios\FormularioComplementarService;
-use Illuminate\Http\Request;
 use Throwable;
 
 class FormularioComplementarSinodalController extends Controller
@@ -28,12 +30,12 @@ class FormularioComplementarSinodalController extends Controller
         ]);
     }
 
-    public function update(string $formulario, Request $request)
+    public function update(string $formulario, UpdateFormularioComplementarRequest $request)
     {
         try {
             FormularioComplementarService::update(
                 $formulario,
-                $request->all(),
+                $request->validated(),
                 FormularioComplementarService::TIPO_FORMULARIO_SINODAL
             );
 
@@ -44,6 +46,7 @@ class FormularioComplementarSinodalController extends Controller
                 ]
             ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,

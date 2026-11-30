@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers\Formularios;
 
+
+use App\Services\LogErroService;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreFormularioFederacaoRequest;
 use App\Models\Parametro;
 use App\Services\Estatistica\EstatisticaService;
 use App\Services\Formularios\FormularioComplementarService;
@@ -34,7 +37,7 @@ class FormularioFederacaoController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreFormularioFederacaoRequest $request)
     {
         try {
             FormularioFederacaoService::store($request);
@@ -45,6 +48,7 @@ class FormularioFederacaoController extends Controller
                 ]
             ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
@@ -56,7 +60,7 @@ class FormularioFederacaoController extends Controller
     }
 
 
-    public function salvarPreenchimento(Request $request)
+    public function salvarPreenchimento(StoreFormularioFederacaoRequest $request)
     {
         try {
             FormularioFederacaoService::store($request, true);
@@ -67,6 +71,7 @@ class FormularioFederacaoController extends Controller
                 ]
             ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
@@ -83,7 +88,8 @@ class FormularioFederacaoController extends Controller
             $response = FormularioFederacaoService::showFormulario($request->id);
             return response()->json(['data' => $response]);
         } catch (\Throwable $th) {
-            return response()->json(['erro' => $th->getMessage()]);
+            LogErroService::registrarExcecao($th);
+            return response()->json(['erro' => 'Algo deu Errado!']);
         }
     }
 
@@ -93,7 +99,8 @@ class FormularioFederacaoController extends Controller
             $response = FormularioFederacaoService::totalizador($request->id);
             return response()->json(['data' => $response]);
         } catch (\Throwable $th) {
-            return response()->json(['erro' => $th->getMessage()]);
+            LogErroService::registrarExcecao($th);
+            return response()->json(['erro' => 'Algo deu Errado!']);
         }
     }
 

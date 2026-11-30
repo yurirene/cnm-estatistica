@@ -43,11 +43,7 @@ class AppController extends Controller
                 ]
             ]);
         } catch (\Throwable $th) {
-            LogErroService::registrar([
-                'msg' => $th->getMessage(),
-                'file' => $th->getFile(),
-                'line' => $th->getLine()
-            ]);
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
@@ -64,7 +60,8 @@ class AppController extends Controller
             $sinodal = Sinodal::find($id);
             return response()->json(['apps' => $sinodal->apps->pluck('id')], 200);
         } catch (\Throwable $th) {
-            return response()->json(['erro' => $th->getMessage()], 500);
+            LogErroService::registrarExcecao($th);
+            return response()->json(['erro' => 'Algo deu Errado!'], 500);
         }
     }
 }

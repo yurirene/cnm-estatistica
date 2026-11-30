@@ -8,6 +8,8 @@ return [
 
     'telegram_token' => env('TELEGRAM_BOT_API_TOKEN'),
     'telegram_chat_id' => env('TELEGRAM_BOT_API_CHAT_ID'),
+    'telegram_erros_enabled' => env('TELEGRAM_ERROS_ENABLED', true),
+    'telegram_erros_em_local' => env('TELEGRAM_ERROS_EM_LOCAL', false),
     'iclaudia_telegram_token' => env('TELEGRAM_API_ICLAUDIA_TOKEN'),
 
     'cipher' => env('APP_CIPHER'),

@@ -328,6 +328,11 @@ class AuxilioPmfService
             try {
                 Storage::delete($raw);
             } catch (Throwable $th) {
+                LogErroService::registrar([
+                    'message' => 'Falha ao remover arquivo Auxilio PMF: ' . $th->getMessage(),
+                    'line' => $th->getLine(),
+                    'file' => $th->getFile(),
+                ]);
             }
         }
 
