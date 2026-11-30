@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\DataTables\UserDataTable;
+use App\Http\Requests\StoreUserRequest;
+use App\Http\Requests\UpdateUserRequest;
 use App\Models\User;
 use App\Services\UserService;
 use Illuminate\Http\Request;
@@ -24,7 +26,7 @@ class UserController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreUserRequest $request)
     {
         try {
             UserService::store($request);
@@ -55,7 +57,7 @@ class UserController extends Controller
         ]);
     }
 
-    public function update(User $usuario, Request $request)
+    public function update(User $usuario, UpdateUserRequest $request)
     {
         try {
             UserService::update($usuario, $request);

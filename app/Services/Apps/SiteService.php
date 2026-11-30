@@ -65,7 +65,11 @@ class SiteService
             $sinodal = Sinodal::find($id);
             $site = $sinodal->site;
             $config = $site->configuracoes;
-            $config['editaveis'][$request['chave']][$request['config']] = $request['valor'];
+            $valor = $request['valor'];
+            if (is_string($valor) && preg_match('/<[^>]+>/', $valor)) {
+                $valor = \App\Support\HtmlSanitizer::clean($valor);
+            }
+            $config['editaveis'][$request['chave']][$request['config']] = $valor;
 
             $site->update([
                 'configuracoes' => $config

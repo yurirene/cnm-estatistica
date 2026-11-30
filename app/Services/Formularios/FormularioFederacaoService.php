@@ -11,6 +11,7 @@ use App\Models\Local;
 use App\Models\Parametro;
 use App\Models\Sinodal;
 use App\Models\User;
+use App\Jobs\AtualizarEstatisticaGeralJob;
 use App\Services\Estatistica\EstatisticaService;
 use App\Services\Gamificacao\GamificacaoHook;
 use App\Services\EstatisticaInteligente\EstatisticaInteligenteHook;
@@ -98,9 +99,9 @@ class FormularioFederacaoService
             if (!$apenasSalvar) {
                 self::registrarEnvio($formulario);
             }
-            EstatisticaService::atualizarRelatorioGeral();
             AtualizarAutomaticamenteFormulariosService::atualizarSinodal($formulario);
             DB::commit();
+            AtualizarEstatisticaGeralJob::dispatch();
             GamificacaoHook::aposFormularioFederacao($request->federacao_id);
             EstatisticaInteligenteHook::aposFormularioFederacao($request->federacao_id);
         } catch (\Throwable $th) {

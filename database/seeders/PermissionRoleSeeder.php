@@ -22,11 +22,9 @@ class PermissionRoleSeeder extends Seeder
                     'formulario-complementar',
                     'datatables',
                     'secretaria-estatistica',
-                    'secretaria-produtos',
                     'digestos',
                     'tutoriais',
                     'acesso-apps',
-                    'avisos',
                     'helpdesk',
                     'secretaria-executiva',
                     'auxilio-pmf',
@@ -92,8 +90,6 @@ class PermissionRoleSeeder extends Seeder
                     'dashboard.datatables.formularios-entregues',
                     'dashboard.formularios-local.export',
                     'dashboard.formularios-federacao.export',
-                    'dashboard.avisos.listar',
-                    'dashboard.avisos.visualizado',
                     'dashboard.cn.sinodal.index',
                     'dashboard.cn.sinodal.delegado.create',
                     'dashboard.cn.sinodal.delegado.edit',
@@ -130,8 +126,6 @@ class PermissionRoleSeeder extends Seeder
                     'dashboard.datatables.formularios-entregues',
                     'dashboard.formularios-local.export',
                     'dashboard.formularios-federacao.export',
-                    'dashboard.avisos.listar',
-                    'dashboard.avisos.visualizado',
                     'dashboard.cn.federacao.index',
                     'dashboard.cn.federacao.delegado.create',
                     'dashboard.cn.federacao.delegado.edit',
@@ -154,8 +148,6 @@ class PermissionRoleSeeder extends Seeder
                 ],
                 'permissions' => [
                     'dashboard.locais.update-info',
-                    'dashboard.avisos.listar',
-                    'dashboard.avisos.visualizado',
                 ]
             ],
             'tesouraria' => [
@@ -195,19 +187,9 @@ class PermissionRoleSeeder extends Seeder
                     'dashboard.cn.executiva.exportar-arquivos-reuniao'
                 ]
             ],
-            'secreatria_produtos' => [
-                'resources' => [
-                    'secretaria-produtos',
-                    'pedidos',
-                    'helpdesk',
-                    'meet',
-                ],
-                'permissions' => []
-            ],
             'secretaria_estatistica' => [
                 'resources' => [
                     'secretaria-estatistica',
-                    'avisos',
                     'helpdesk',
                     'meet',
                 ],

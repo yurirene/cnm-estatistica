@@ -33,7 +33,7 @@
                                 @endif
                             </div>
                             <button type="button" class="btn btn-warning btn-sm"
-                                onclick="alertConfirmar('{{ route('dashboard.adote-missionario.desfazer', $missionario->id) }}', 'Deseja desfazer a adoção deste missionário?')">
+                                onclick="alertConfirmar('{{ route('dashboard.adote-missionario.desfazer', $missionario->id) }}', 'Deseja desfazer a adoção deste missionário?', 'POST')">
                                 Desfazer adoção
                             </button>
                         </div>

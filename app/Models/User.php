@@ -24,7 +24,6 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'role_id',
         'local_id',
         'federacao_id',
         'sinodal_id',
@@ -46,7 +45,6 @@ class User extends Authenticatable
     ];
 
     public const ROLES_SECRETARIOS = [
-        'secreatria_produtos',
         'secreatariado_comum',
         'secretaria_estatistica'
     ];
@@ -88,7 +86,6 @@ class User extends Authenticatable
         self::ROLE_PRESIDENTE,
         self::ROLE_SEC_EXECUTIVA,
         self::ROLE_SECRETARIADO_COMUM,
-        'secreatria_produtos',
         'secretaria_estatistica',
     ];
 
@@ -196,12 +193,6 @@ class User extends Authenticatable
         return $instancia;
     }
 
-    public function avisos()
-    {
-        return $this->belongsToMany(Aviso::class, 'aviso_usuarios', 'user_id', 'aviso_id')
-            ->withPivot('visualizado');
-    }
-    
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);

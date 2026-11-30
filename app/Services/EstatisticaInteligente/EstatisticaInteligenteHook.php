@@ -2,11 +2,11 @@
 
 namespace App\Services\EstatisticaInteligente;
 
+use App\Jobs\GerarAnaliseEstatisticaJob;
 use App\Models\Federacao;
 use App\Models\Local;
 use App\Models\Sinodal;
 use App\Services\Estatistica\EstatisticaService;
-use App\Services\LogErroService;
 
 final class EstatisticaInteligenteHook
 {
@@ -45,18 +45,14 @@ final class EstatisticaInteligenteHook
      */
     private static function gerar(array $alvos): void
     {
-        try {
-            $ano = EstatisticaService::getAnoReferencia();
-            $service = app(GerarAnaliseService::class);
-            foreach ($alvos as $alvo) {
-                $service->gerar($alvo['nivel'], $alvo['id'], $ano);
-            }
-        } catch (\Throwable $th) {
-            LogErroService::registrar([
-                'message' => $th->getMessage(),
-                'line' => $th->getLine(),
-                'file' => $th->getFile(),
-            ]);
+        $ano = EstatisticaService::getAnoReferencia();
+
+        foreach ($alvos as $alvo) {
+            GerarAnaliseEstatisticaJob::dispatch(
+                $alvo['nivel']->value,
+                $alvo['id'],
+                $ano,
+            );
         }
     }
 }

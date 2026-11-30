@@ -45,11 +45,6 @@ class RolesSeeder extends Seeder
                 'description'          => 'Secretariado'
             ],
             [
-                'name'                 => 'secreatria_produtos',
-                'slug'                 => 'secreatria_produtos',
-                'description'          => 'Secretaria de Produtos'
-            ],
-            [
                 'name'                 => 'secretaria_estatistica',
                 'slug'                 => 'secretaria_estatistica',
                 'description'          => 'Secretaria de Estatística'
@@ -73,16 +68,6 @@ class RolesSeeder extends Seeder
                 'name'                 => 'presidente',
                 'slug'                 => 'presidente',
                 'description'          => 'Presidente da CNM',
-            ],
-            [
-                'name'                 => 'produtos_vendedor',
-                'slug'                 => 'produtos_vendedor',
-                'description'          => 'Produtos - Vendedor',
-            ],
-            [
-                'name'                 => 'produtos_caixa',
-                'slug'                 => 'produtos_caixa',
-                'description'          => 'Produtos - Caixa',
             ],
         ];
 

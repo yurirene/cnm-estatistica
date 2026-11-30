@@ -17,7 +17,6 @@ use App\Services\Instancias\FederacaoService;
 use App\Services\Instancias\LocalService;
 use App\Services\Instancias\PresidenciaService;
 use App\Services\Instancias\SinodalService;
-use App\Services\Produtos\ProdutoService;
 use Illuminate\Support\Facades\Gate;
 
 class DashboardHelper
@@ -41,8 +40,6 @@ class DashboardHelper
             $service = app()->make(LocalService::class);
         } elseif (Gate::check(['secretaria_estatistica'])) {
             $service = app()->make(EstatisticaService::class);
-        } elseif (Gate::check(['secreatria_produtos'])) {
-            $service = app()->make(ProdutoService::class);
         } elseif (Gate::check(['presidente'])) {
             $service = app()->make(PresidenciaService::class);
         }
@@ -85,7 +82,6 @@ class DashboardHelper
 
     /**
      * Verifica se anexou o comprovante de ACI
-     * usado em avisos
      *
      * @return boolean
      */
@@ -99,31 +95,6 @@ class DashboardHelper
         return ComprovanteACI::where('sinodal_id', $instancia->id)
             ->where('ano', $anoReferencia)
             ->count();
-    }
-
-    public static function getAvisosUsuario(): array
-    {
-        return User::find(auth()->id())
-            ->avisos()
-            ->where('ativo', true)
-            ->select(['titulo', 'texto'])
-            ->get()
-            ->toArray();
-    }
-
-    public static function getAvisosUsuarioModal(): array
-    {
-        $aviso = User::find(auth()->id())
-            ->avisos()
-            ->where('ativo', true)
-            ->where('modal', true)
-            ->wherePivot('visualizado', false)
-            ->select(['avisos.id', 'titulo', 'texto'])
-            ->first();
-        if (is_null($aviso)) {
-            return [];
-        }
-        return $aviso->toArray();
     }
 
     public static function getQualidadeEntregaRelatorios(): array

@@ -2,10 +2,11 @@
 
 namespace App\Services\Gamificacao;
 
+use App\Jobs\RecalcularGamificacaoJob;
 use App\Models\Federacao;
 use App\Models\Local;
+use App\Services\Gamificacao\Enums\NaturezaInstancia;
 use App\Services\Gamificacao\Enums\OrigemAuditoria;
-use App\Services\LogErroService;
 
 class GamificacaoHook
 {
@@ -52,27 +53,19 @@ class GamificacaoHook
 
     private static function sinodal(string $sinodalId, OrigemAuditoria $origem = OrigemAuditoria::Formulario): void
     {
-        try {
-            app(GamificacaoAtualizacaoService::class)->recalcularSinodal($sinodalId, null, $origem);
-        } catch (\Throwable $th) {
-            LogErroService::registrar([
-                'message' => $th->getMessage(),
-                'line' => $th->getLine(),
-                'file' => $th->getFile(),
-            ]);
-        }
+        RecalcularGamificacaoJob::dispatch(
+            NaturezaInstancia::Sinodal->value,
+            $sinodalId,
+            null,
+            $origem->value,
+        );
     }
 
     private static function federacao(string $federacaoId): void
     {
-        try {
-            app(GamificacaoAtualizacaoService::class)->recalcularFederacao($federacaoId);
-        } catch (\Throwable $th) {
-            LogErroService::registrar([
-                'message' => $th->getMessage(),
-                'line' => $th->getLine(),
-                'file' => $th->getFile(),
-            ]);
-        }
+        RecalcularGamificacaoJob::dispatch(
+            NaturezaInstancia::Federacao->value,
+            $federacaoId,
+        );
     }
 }

@@ -270,37 +270,6 @@
                 </li>
                 @endcan
 
-                @can('rota-permitida', ['dashboard.produtos.index'])
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ route('dashboard.produtos.index') }}">
-                        <i class="fas fa-store"></i> Produtos
-                    </a>
-                </li>
-                @endcan
-
-                @can('rota-permitida', ['dashboard.pedidos.index'])
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ route('dashboard.pedidos.index') }}">
-                        <i class="fas fa-shopping-cart"></i> Pedidos
-                    </a>
-                </li>
-                @endcan
-                @can('rota-permitida', ['dashboard.pedidos.caixa'])
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ route('dashboard.pedidos.caixa') }}">
-                        <i class="fas fa-shopping-cart"></i> Caixa
-                    </a>
-                </li>
-                @endcan
-
-                @can('rota-permitida', ['dashboard.produtos.relatorios'])
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ route('dashboard.produtos.relatorios') }}">
-                        <i class="fas fa-file"></i> Relatórios
-                    </a>
-                </li>
-                @endcan
-
                 @endcannot
 
                 @can('rota-permitida', ['dashboard.digestos.index'])
@@ -350,15 +319,6 @@
                 <li class="nav-item">
                     <a class="nav-link" href="{{ route('dashboard.apps.liberacao') }}">
                         <i class="fas fa-key"></i> Liberar Apps
-                    </a>
-                </li>
-                @endcan
-
-                @can('rota-permitida', ['dashboard.avisos.index'])
-
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ route('dashboard.avisos.index') }}">
-                        <i class="fas fa-bullhorn"></i> Avisos
                     </a>
                 </li>
                 @endcan

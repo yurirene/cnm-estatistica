@@ -48,11 +48,12 @@ class JurisdicaoExercicioResolver
                 ->get();
         }
 
-        return $this->locaisCandidatosParaSinodal($sinodalId)
-            ->filter(function (Local $local) use ($sinodalId, $ano) {
-                $vinculo = $this->vinculoDoLocal($local, $ano);
+        $candidatos = $this->locaisCandidatosParaSinodal($sinodalId);
+        $vinculos = $this->vinculosDosLocais($candidatos, $ano);
 
-                return $vinculo['sinodal_id'] === $sinodalId;
+        return $candidatos
+            ->filter(function (Local $local) use ($sinodalId, $vinculos) {
+                return ($vinculos[$local->id]['sinodal_id'] ?? null) === $sinodalId;
             })
             ->values();
     }
@@ -72,11 +73,12 @@ class JurisdicaoExercicioResolver
                 ->get();
         }
 
-        return $this->locaisCandidatosParaFederacao($federacaoId)
-            ->filter(function (Local $local) use ($federacaoId, $ano) {
-                $vinculo = $this->vinculoDoLocal($local, $ano);
+        $candidatos = $this->locaisCandidatosParaFederacao($federacaoId);
+        $vinculos = $this->vinculosDosLocais($candidatos, $ano);
 
-                return $vinculo['federacao_id'] === $federacaoId;
+        return $candidatos
+            ->filter(function (Local $local) use ($federacaoId, $vinculos) {
+                return ($vinculos[$local->id]['federacao_id'] ?? null) === $federacaoId;
             })
             ->values();
     }
@@ -86,32 +88,75 @@ class JurisdicaoExercicioResolver
      */
     public function vinculoDoLocal(Local $local, int $ano): array
     {
-        if ($this->temSnapshot($ano)) {
-            $snap = VinculoExercicio::query()
-                ->where('ano_referencia', $ano)
-                ->where('local_id', $local->id)
-                ->first();
+        $mapa = $this->vinculosDosLocais(collect([$local]), $ano);
 
-            if ($snap) {
-                return [
-                    'federacao_id' => $snap->federacao_id,
-                    'sinodal_id' => $snap->sinodal_id,
-                ];
-            }
+        return $mapa[$local->id] ?? [
+            'federacao_id' => $local->federacao_id,
+            'sinodal_id' => $local->sinodal_id,
+        ];
+    }
+
+    /**
+     * Prefetch de vínculos para um lote de locais (evita N+1 de transferências/snapshot).
+     *
+     * @param  Collection<int, Local>  $locais
+     * @return array<string, array{federacao_id: string|null, sinodal_id: string|null}>
+     */
+    public function vinculosDosLocais(Collection $locais, int $ano): array
+    {
+        if ($locais->isEmpty()) {
+            return [];
         }
 
-        $transferencias = TransferenciaUnidade::query()
-            ->where('local_id', $local->id)
-            ->orderByDesc('created_at')
-            ->orderByDesc('id')
-            ->get();
+        $ids = $locais->pluck('id')->all();
+        $resultado = [];
 
-        return $this->aplicarTransferencias(
-            $local->federacao_id,
-            $local->sinodal_id,
-            $ano,
-            $transferencias
-        );
+        if ($this->temSnapshot($ano)) {
+            $snaps = VinculoExercicio::query()
+                ->where('ano_referencia', $ano)
+                ->whereIn('local_id', $ids)
+                ->get()
+                ->keyBy('local_id');
+
+            $faltantes = collect();
+            foreach ($locais as $local) {
+                $snap = $snaps->get($local->id);
+                if ($snap) {
+                    $resultado[$local->id] = [
+                        'federacao_id' => $snap->federacao_id,
+                        'sinodal_id' => $snap->sinodal_id,
+                    ];
+                    continue;
+                }
+                $faltantes->push($local);
+            }
+
+            if ($faltantes->isNotEmpty()) {
+                $transferencias = $this->transferenciasPorLocais($faltantes->pluck('id')->all());
+                foreach ($faltantes as $local) {
+                    $resultado[$local->id] = $this->aplicarTransferencias(
+                        $local->federacao_id,
+                        $local->sinodal_id,
+                        $ano,
+                        $transferencias->get($local->id, collect())
+                    );
+                }
+            }
+
+            return $resultado;
+        }
+
+        $transferencias = $this->transferenciasPorLocais($ids);
+        foreach ($locais as $local) {
+            $resultado[$local->id] = $this->aplicarTransferencias(
+                $local->federacao_id,
+                $local->sinodal_id,
+                $ano,
+                $transferencias->get($local->id, collect())
+            );
+        }
+
+        return $resultado;
     }
 
     /**
@@ -121,10 +166,16 @@ class JurisdicaoExercicioResolver
     {
         $this->temSnapshot[$ano] = false;
         $locais = Local::query()->where('status', true)->get();
+        $transferencias = $this->transferenciasPorLocais($locais->pluck('id')->all());
         $gravados = 0;
 
         foreach ($locais as $local) {
-            $vinculo = $this->vinculoDoLocalSemSnapshot($local, $ano);
+            $vinculo = $this->aplicarTransferencias(
+                $local->federacao_id,
+                $local->sinodal_id,
+                $ano,
+                $transferencias->get($local->id, collect())
+            );
             if (! $vinculo['federacao_id'] || ! $vinculo['sinodal_id']) {
                 continue;
             }
@@ -182,22 +233,20 @@ class JurisdicaoExercicioResolver
     }
 
     /**
-     * @return array{federacao_id: string|null, sinodal_id: string|null}
+     * @return Collection<string, Collection<int, TransferenciaUnidade>>
      */
-    private function vinculoDoLocalSemSnapshot(Local $local, int $ano): array
+    private function transferenciasPorLocais(array $localIds): Collection
     {
-        $transferencias = TransferenciaUnidade::query()
-            ->where('local_id', $local->id)
+        if ($localIds === []) {
+            return collect();
+        }
+
+        return TransferenciaUnidade::query()
+            ->whereIn('local_id', $localIds)
             ->orderByDesc('created_at')
             ->orderByDesc('id')
-            ->get();
-
-        return $this->aplicarTransferencias(
-            $local->federacao_id,
-            $local->sinodal_id,
-            $ano,
-            $transferencias
-        );
+            ->get()
+            ->groupBy('local_id');
     }
 
     /** @return Collection<int, Local> */

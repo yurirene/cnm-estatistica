@@ -23,7 +23,10 @@ class BaseDadosFormularioExport implements FromView
     public function view(): View
     {
         return view('export.base_dados_formulario_sinodal', [
-            'dados' => FormularioSinodal::where('ano_referencia',$this->ano)->get(),
+            'dados' => FormularioSinodal::query()
+                ->with(['sinodal.regiao'])
+                ->where('ano_referencia', $this->ano)
+                ->get(),
             'cabecalho' => $this->headings(),
             'coluna_por_grupo' => $this->cabecalho
         ]);

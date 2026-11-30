@@ -39,7 +39,13 @@ class FileCast implements CastsAttributes
         if (!empty($attributes[$key])) {
             try {
                 Storage::delete($model->getRawOriginal($key));
-            } catch (\Throwable $th) {}
+            } catch (\Throwable $th) {
+                \Illuminate\Support\Facades\Log::warning('FileCast: falha ao remover arquivo antigo', [
+                    'message' => $th->getMessage(),
+                    'file' => $th->getFile(),
+                    'line' => $th->getLine(),
+                ]);
+            }
         }
 
         $filename = $key . '_' . time() . '.' . $value->getClientOriginalExtension();

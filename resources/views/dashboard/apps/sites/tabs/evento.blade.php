@@ -13,7 +13,8 @@
                             </h3>
                         </div>
                         <div class="col text-end">
-                            <a href="{{route('dashboard.apps.sites.limpar-config', $evento->id)}}"
+                            <a href="{{route('dashboard.apps.sites.limpar-config', $evento->id)}}" data-method="DELETE"
+                               onclick="event.preventDefault(); deleteRegistro(this.href); return false;"
                                 class="btn btn-danger"
                                 style="border-radius: 25px;"
                             >

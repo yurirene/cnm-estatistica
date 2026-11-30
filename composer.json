@@ -18,8 +18,7 @@
         "opcodesio/log-viewer": "^3.24",
         "google/apiclient": "^2.15",
         "telegram-bot/api": "^2.5",
-        "yajra/laravel-datatables": "^10.1",
-        "yajra/laravel-datatables-oracle": "^10.0"
+        "yajra/laravel-datatables": "^10.1"
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^3.16",

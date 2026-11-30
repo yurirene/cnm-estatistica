@@ -116,15 +116,21 @@ trait CreatesUsersAndRoles
     ): User {
         $role = $this->createRole($roleName, $permissionSlugs);
 
-        return User::query()->create(array_merge([
+        $attrs = array_merge([
             'name' => 'Usuário ' . $roleName,
             'email' => Str::slug($roleName) . '+' . Str::random(6) . '@example.test',
             'password' => Hash::make('password'),
-            'role_id' => $role->id,
             'status' => true,
             'admin' => $roleName === User::ROLE_ADMINISTRADOR,
             'must_change_password' => false,
-        ], $userAttrs));
+        ], $userAttrs);
+
+        // role_id não está em $fillable (SEC-09); atribuído explicitamente.
+        $user = new User($attrs);
+        $user->role_id = $role->id;
+        $user->save();
+
+        return $user;
     }
 
     protected function createSinodalUser(array $permissionSlugs = []): array

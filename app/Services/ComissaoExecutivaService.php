@@ -283,6 +283,7 @@ class ComissaoExecutivaService
         }
 
         $inscritos = $response->json();
+        $sinodaisParaRecalcular = [];
         foreach ($inscritos as $inscrito) {
             $cpf = self::formatarCpf($inscrito['cpf']);
             $delegado = DelegadoComissaoExecutiva::where('cpf', $cpf)
@@ -300,8 +301,12 @@ class ComissaoExecutivaService
             ]);
 
             if (! empty($delegado->sinodal_id)) {
-                GamificacaoHook::aposComissaoExecutiva($delegado->sinodal_id);
+                $sinodaisParaRecalcular[$delegado->sinodal_id] = true;
             }
+        }
+
+        foreach (array_keys($sinodaisParaRecalcular) as $sinodalId) {
+            GamificacaoHook::aposComissaoExecutiva((string) $sinodalId);
         }
     }
 
