@@ -17,6 +17,13 @@ Conferir no `.env` do servidor antes de cada deploy:
   - `TELEGRAM_ERROS_ENABLED=true`
   - teste com `LogErroService::registrarExcecao(new \RuntimeException('teste'))`
 
+## Migrations relevantes
+
+- `2026_11_30_000100_drop_produtos_e_avisos` — dropa tabelas de produtos/avisos; usuários das roles
+  `secreatria_produtos` / `secretaria_produtos` / `produtos_vendedor` / `produtos_caixa` passam para
+  **`secretariado_comum`**. Revisar esses usuários e reatribuir o perfil correto se necessário.
+  Exige que a role `secretariado_comum` exista.
+
 Após alterar o `.env`:
 
 ```bash

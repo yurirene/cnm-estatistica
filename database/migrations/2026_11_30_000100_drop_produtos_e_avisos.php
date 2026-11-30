@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -20,8 +21,20 @@ return new class extends Migration
         $roleIds = DB::table('roles')->whereIn('name', $roleNames)->pluck('id');
 
         if ($roleIds->isNotEmpty()) {
-            // Usuários dessas roles ficam sem perfil até reatribuição manual.
-            DB::table('users')->whereIn('role_id', $roleIds)->update(['role_id' => null]);
+            $fallbackRoleId = DB::table('roles')
+                ->where('name', User::ROLE_SECRETARIADO_COMUM)
+                ->value('id');
+
+            if ($fallbackRoleId === null) {
+                throw new \RuntimeException(
+                    'Role "secretariado_comum" não encontrada; necessária para reatribuir usuários de produtos.'
+                );
+            }
+
+            DB::table('users')
+                ->whereIn('role_id', $roleIds)
+                ->update(['role_id' => $fallbackRoleId]);
+
             DB::table('permission_role')->whereIn('role_id', $roleIds)->delete();
             DB::table('roles')->whereIn('id', $roleIds)->delete();
         }

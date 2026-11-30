@@ -3,16 +3,20 @@
 namespace App\Http\Controllers\Instancias;
 
 use App\DataTables\Instancias\FederacaoDataTable;
+use App\Http\Controllers\Concerns\RespondsWithFlash;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreFederacaoRequest;
+use App\Http\Requests\UpdateFederacaoInfoRequest;
+use App\Http\Requests\UpdateFederacaoRequest;
 use App\Models\Federacao;
 use App\Services\Instancias\DiretoriaService;
 use App\Services\Instancias\FederacaoService;
-use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Throwable;
 
 class FederacaoController extends Controller
 {
+    use RespondsWithFlash;
 
     public function index(FederacaoDataTable $dataTable)
     {
@@ -29,24 +33,14 @@ class FederacaoController extends Controller
         ]);
     }
 
-    public function store(StoreFederacaoRequest $request)
+    public function store(StoreFederacaoRequest $request): RedirectResponse
     {
         try {
             FederacaoService::store($request);
-            return redirect()->route('dashboard.federacoes.index')->with([
-                'mensagem' => [
-                    'status' => true,
-                    'texto' => 'Operação realizada com Sucesso!'
-                ]
-                ]);
+
+            return $this->successRedirect('dashboard.federacoes.index');
         } catch (Throwable $th) {
-            return redirect()->back()->with([
-                'mensagem' => [
-                    'status' => false,
-                    'texto' => 'Algo deu Errado!'
-                ]
-            ])
-            ->withInput();
+            return $this->handleUnexpected($th);
         }
     }
 
@@ -72,67 +66,36 @@ class FederacaoController extends Controller
         ]);
     }
 
-    public function update(Federacao $federacao, Request $request)
+    public function update(Federacao $federacao, UpdateFederacaoRequest $request): RedirectResponse
     {
         try {
             FederacaoService::update($federacao, $request);
-            return redirect()->route('dashboard.federacoes.index')->with([
-                'mensagem' => [
-                    'status' => true,
-                    'texto' => 'Operação realizada com Sucesso!'
-                ]
-            ]);
+
+            return $this->successRedirect('dashboard.federacoes.index');
         } catch (Throwable $th) {
-            return redirect()->back()->with([
-                'mensagem' => [
-                    'status' => false,
-                    'texto' => 'Algo deu Errado!'
-                ]
-            ])
-            ->withInput();
+            return $this->handleUnexpected($th);
         }
     }
 
-
-    public function updateInfo(Federacao $federacao, Request $request)
+    public function updateInfo(Federacao $federacao, UpdateFederacaoInfoRequest $request): RedirectResponse
     {
         try {
             FederacaoService::updateInfo($federacao, $request);
-            return redirect()->route('dashboard.home')->with([
-                'mensagem' => [
-                    'status' => true,
-                    'texto' => 'Operação realizada com Sucesso!'
-                ]
-            ]);
+
+            return $this->successRedirect('dashboard.home');
         } catch (Throwable $th) {
-            return redirect()->back()->with([
-                'mensagem' => [
-                    'status' => false,
-                    'texto' => 'Algo deu Errado!'
-                ]
-            ])
-            ->withInput();
+            return $this->handleUnexpected($th);
         }
     }
 
-    public function delete(Federacao $federacao)
+    public function delete(Federacao $federacao): RedirectResponse
     {
         try {
             FederacaoService::delete($federacao);
-            return redirect()->route('dashboard.federacoes.index')->with([
-                'mensagem' => [
-                    'status' => true,
-                    'texto' => 'Operação realizada com Sucesso!'
-                ]
-            ]);
+
+            return $this->successRedirect('dashboard.federacoes.index');
         } catch (Throwable $th) {
-            return redirect()->back()->with([
-                'mensagem' => [
-                    'status' => false,
-                    'texto' => 'Algo deu Errado!'
-                ]
-            ])
-            ->withInput();
+            return $this->handleUnexpected($th);
         }
     }
 }

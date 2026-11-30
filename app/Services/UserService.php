@@ -31,13 +31,54 @@ class UserService
 
     public static function getRoles()
     {
-        if (auth()->user()->admin) {
+        $actor = auth()->user();
+        if ($actor?->admin) {
             return Role::all();
         }
 
-        $role = self::HIERARQUIA[auth()->user()->role_id];
+        $allowedIds = self::allowedRoleIds($actor);
 
-        return Role::where('id', $role)->get();
+        return Role::whereIn('id', $allowedIds)->get();
+    }
+
+    /**
+     * IDs de roles que o ator pode atribuir (hierarquia). Admin: todas.
+     *
+     * @return list<int>
+     */
+    public static function allowedRoleIds(?User $actor = null): array
+    {
+        $actor ??= auth()->user();
+        if ($actor === null) {
+            return [];
+        }
+
+        if ($actor->admin) {
+            return Role::query()->pluck('id')->map(fn ($id) => (int) $id)->all();
+        }
+
+        $ids = self::HIERARQUIA[$actor->role_id] ?? [];
+
+        return array_values(array_map('intval', $ids));
+    }
+
+    public static function assertCanAssignRole(int $roleId): void
+    {
+        $actor = auth()->user();
+        // Chamadas internas (seeders/tests) sem ator HTTP.
+        if ($actor === null) {
+            return;
+        }
+
+        if ($actor->admin) {
+            return;
+        }
+
+        if (! in_array($roleId, self::allowedRoleIds($actor), true)) {
+            throw ValidationException::withMessages([
+                'role_id' => 'Você não pode atribuir este perfil.',
+            ]);
+        }
     }
 
     public static function getRegioes()
@@ -58,6 +99,9 @@ class UserService
         DB::beginTransaction();
 
         try {
+            $roleId = (int) $request->role_id;
+            self::assertCanAssignRole($roleId);
+
             $senhaTemporaria = self::gerarSenhaTemporaria();
 
             $usuario = new User([
@@ -66,7 +110,7 @@ class UserService
                 'password' => Hash::make($senhaTemporaria),
                 'must_change_password' => true,
             ]);
-            $usuario->role_id = $request->role_id;
+            $usuario->role_id = $roleId;
             $usuario->save();
             $usuario->temporary_plain_password = $senhaTemporaria;
 
@@ -91,6 +135,9 @@ class UserService
             DB::commit();
 
             return $usuario;
+        } catch (ValidationException $th) {
+            DB::rollBack();
+            throw $th;
         } catch (\Throwable $th) {
             DB::rollBack();
             LogErroService::registrar([
@@ -124,8 +171,10 @@ class UserService
 
             $usuario->forceFill($data)->save();
 
-            if ($request->filled('role_id') && Gate::allows('isAdmin')) {
-                $usuario->role_id = $request->role_id;
+            if ($request->filled('role_id')) {
+                $roleId = (int) $request->role_id;
+                self::assertCanAssignRole($roleId);
+                $usuario->role_id = $roleId;
                 $usuario->save();
             }
 
