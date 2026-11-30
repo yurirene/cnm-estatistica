@@ -3,15 +3,19 @@
 namespace App\Http\Controllers\Instancias;
 
 use App\DataTables\Instancias\LocalDataTable;
+use App\Http\Controllers\Concerns\RespondsWithFlash;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreLocalRequest;
+use App\Http\Requests\UpdateLocalInfoRequest;
+use App\Http\Requests\UpdateLocalRequest;
 use App\Models\Local;
 use App\Services\Instancias\LocalService;
-use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Throwable;
 
 class LocalController extends Controller
 {
+    use RespondsWithFlash;
 
     public function index(LocalDataTable $dataTable)
     {
@@ -23,24 +27,14 @@ class LocalController extends Controller
         return view('dashboard.locais.form');
     }
 
-    public function store(StoreLocalRequest $request)
+    public function store(StoreLocalRequest $request): RedirectResponse
     {
         try {
             LocalService::store($request);
-            return redirect()->route('dashboard.locais.index')->with([
-                'mensagem' => [
-                    'status' => true,
-                    'texto' => 'Operação realizada com Sucesso!'
-                ]
-                ]);
+
+            return $this->successRedirect('dashboard.locais.index');
         } catch (Throwable $th) {
-            return redirect()->back()->with([
-                'mensagem' => [
-                    'status' => false,
-                    'texto' => 'Algo deu Errado!'
-                ]
-            ])
-            ->withInput();
+            return $this->handleUnexpected($th);
         }
     }
 
@@ -58,66 +52,36 @@ class LocalController extends Controller
         ]);
     }
 
-    public function update(Local $local, Request $request)
+    public function update(Local $local, UpdateLocalRequest $request): RedirectResponse
     {
         try {
             LocalService::update($local, $request);
-            return redirect()->route('dashboard.locais.index')->with([
-                'mensagem' => [
-                    'status' => true,
-                    'texto' => 'Operação realizada com Sucesso!'
-                ]
-            ]);
+
+            return $this->successRedirect('dashboard.locais.index');
         } catch (Throwable $th) {
-            return redirect()->back()->with([
-                'mensagem' => [
-                    'status' => false,
-                    'texto' => 'Algo deu Errado!'
-                ]
-            ])
-            ->withInput();
+            return $this->handleUnexpected($th);
         }
     }
 
-    public function updateInfo(Local $local, Request $request)
+    public function updateInfo(Local $local, UpdateLocalInfoRequest $request): RedirectResponse
     {
         try {
             LocalService::updateInfo($local, $request);
-            return redirect()->route('dashboard.home')->with([
-                'mensagem' => [
-                    'status' => true,
-                    'texto' => 'Operação realizada com Sucesso!'
-                ]
-            ]);
+
+            return $this->successRedirect('dashboard.home');
         } catch (Throwable $th) {
-            return redirect()->back()->with([
-                'mensagem' => [
-                    'status' => false,
-                    'texto' => 'Algo deu Errado!'
-                ]
-            ])
-            ->withInput();
+            return $this->handleUnexpected($th);
         }
     }
 
-    public function delete(Local $local)
+    public function delete(Local $local): RedirectResponse
     {
         try {
             LocalService::delete($local);
-            return redirect()->route('dashboard.locais.index')->with([
-                'mensagem' => [
-                    'status' => true,
-                    'texto' => 'Operação realizada com Sucesso!'
-                ]
-            ]);
+
+            return $this->successRedirect('dashboard.locais.index');
         } catch (Throwable $th) {
-            return redirect()->back()->with([
-                'mensagem' => [
-                    'status' => false,
-                    'texto' => 'Algo deu Errado!'
-                ]
-            ])
-            ->withInput();
+            return $this->handleUnexpected($th);
         }
     }
 }

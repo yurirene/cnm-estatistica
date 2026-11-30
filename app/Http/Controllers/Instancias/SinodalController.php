@@ -3,18 +3,22 @@
 namespace App\Http\Controllers\Instancias;
 
 use App\DataTables\Instancias\SinodalDataTable;
+use App\Http\Controllers\Concerns\RespondsWithFlash;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreSinodalRequest;
+use App\Http\Requests\UpdateSinodalInfoRequest;
+use App\Http\Requests\UpdateSinodalRequest;
 use App\Models\Regiao;
 use App\Models\Sinodal;
 use App\Services\Instancias\DiretoriaService;
 use App\Services\Instancias\SinodalService;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\RedirectResponse;
 use Throwable;
 
 class SinodalController extends Controller
 {
+    use RespondsWithFlash;
+
     public function index(SinodalDataTable $dataTable)
     {
         return $dataTable->render('dashboard.sinodais.index');
@@ -28,24 +32,14 @@ class SinodalController extends Controller
         ]);
     }
 
-    public function store(StoreSinodalRequest $request)
+    public function store(StoreSinodalRequest $request): RedirectResponse
     {
         try {
             SinodalService::store($request);
-            return redirect()->route('dashboard.sinodais.index')->with([
-                'mensagem' => [
-                    'status' => true,
-                    'texto' => 'Operação realizada com Sucesso!'
-                ]
-                ]);
+
+            return $this->successRedirect('dashboard.sinodais.index');
         } catch (Throwable $th) {
-            return redirect()->back()->with([
-                'mensagem' => [
-                    'status' => false,
-                    'texto' => 'Algo deu Errado!'
-                ]
-            ])
-            ->withInput();
+            return $this->handleUnexpected($th);
         }
     }
 
@@ -71,66 +65,36 @@ class SinodalController extends Controller
         ]);
     }
 
-    public function update(Sinodal $sinodal, Request $request)
+    public function update(Sinodal $sinodal, UpdateSinodalRequest $request): RedirectResponse
     {
         try {
             SinodalService::update($sinodal, $request);
-            return redirect()->route('dashboard.sinodais.index')->with([
-                'mensagem' => [
-                    'status' => true,
-                    'texto' => 'Operação realizada com Sucesso!'
-                ]
-            ]);
+
+            return $this->successRedirect('dashboard.sinodais.index');
         } catch (Throwable $th) {
-            return redirect()->back()->with([
-                'mensagem' => [
-                    'status' => false,
-                    'texto' => 'Algo deu Errado!'
-                ]
-            ])
-            ->withInput();
+            return $this->handleUnexpected($th);
         }
     }
 
-    public function updateInfo(Sinodal $sinodal, Request $request)
+    public function updateInfo(Sinodal $sinodal, UpdateSinodalInfoRequest $request): RedirectResponse
     {
         try {
             SinodalService::updateInfo($sinodal, $request);
-            return redirect()->route('dashboard.home')->with([
-                'mensagem' => [
-                    'status' => true,
-                    'texto' => 'Operação realizada com Sucesso!'
-                ]
-            ]);
+
+            return $this->successRedirect('dashboard.home');
         } catch (Throwable $th) {
-            return redirect()->back()->with([
-                'mensagem' => [
-                    'status' => false,
-                    'texto' => 'Algo deu Errado!'
-                ]
-            ])
-            ->withInput();
+            return $this->handleUnexpected($th);
         }
     }
 
-    public function delete(Sinodal $sinodal)
+    public function delete(Sinodal $sinodal): RedirectResponse
     {
         try {
             SinodalService::delete($sinodal);
-            return redirect()->route('dashboard.sinodais.index')->with([
-                'mensagem' => [
-                    'status' => true,
-                    'texto' => 'Operação realizada com Sucesso!'
-                ]
-            ]);
+
+            return $this->successRedirect('dashboard.sinodais.index');
         } catch (Throwable $th) {
-            return redirect()->back()->with([
-                'mensagem' => [
-                    'status' => false,
-                    'texto' => 'Algo deu Errado!'
-                ]
-            ])
-            ->withInput();
+            return $this->handleUnexpected($th);
         }
     }
 }
