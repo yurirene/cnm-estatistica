@@ -120,9 +120,6 @@ class SiteService
     {
         try {
             self::assertSinodalOwnership($sinodal_id);
-            $request->validate([
-                'foto' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            ]);
             if (!$request->hasFile('foto')) {
                 return;
             }
@@ -159,9 +156,6 @@ class SiteService
     {
         try {
             self::assertSinodalOwnership($sinodal_id);
-            $request->validate([
-                'foto' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            ]);
             if (!$request->hasFile('foto')) {
                 return;
             }

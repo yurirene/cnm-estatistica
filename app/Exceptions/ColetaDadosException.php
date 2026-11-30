@@ -2,9 +2,6 @@
 
 namespace App\Exceptions;
 
-use Exception;
-
-class ColetaDadosException extends Exception
+class ColetaDadosException extends DomainException
 {
-    //
 }

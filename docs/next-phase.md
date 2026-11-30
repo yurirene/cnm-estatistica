@@ -1,32 +1,36 @@
-# Próxima fase — pós PR #66
+# Próxima fase — pós PR #66 / branch `refactor/fase-q03-ca01-sec10`
 
-**Contexto:** Fases 0–1 mergeadas; este PR cobre Fase 2 (filas), grande parte da Fase 3 (hardening/estrutura) e limpeza (produtos/avisos). O que resta é dívida estrutural contínua + backlog Fase 4.
+**Contexto:** Fases 0–1 mergeadas; PR #66 cobre Fase 2 (filas), grande parte da Fase 3 e limpeza (produtos/avisos). Esta branch cobre Q-03 + CA-01 + SEC-10.
 
-## Ordem sugerida (PRs pequenos)
+## Concluído nesta onda
 
-1. **Congresso — continuar fatiamento (CA-01)**  
-   Extrair delegados sinodal/federação (blocos espelhados), ZIP/documentos e sync para services. Controller ainda ~1.5k+ LOC após o exporter estatístico.
+1. **Q-03 — Handler / DomainException** — ✅  
+   `DomainException` + render flash/JSON 422; log sem password; catches vazios preenchidos; validate fora do try; `$th->getMessage()` removido dos controllers tocados.
 
-2. **Exceções / logging (Q-03 residual)**  
-   Padronizar Handler: DomainException → flash; nunca `$th->getMessage()` ao client no Congresso/controllers restantes.
+2. **CA-01 — Congresso fatiamento** — ✅  
+   Services: `CongressoDiretoriaExporter`, `CongressoCsvExporter`, `CongressoQuorumService`, `CongressoSyncService`, `DelegadoCongressoService`, `DocumentoCongressoService`.  
+   Controller ~791 LOC (antes ~1581). IDOR de update delegado fechado. FormRequests em `app/Http/Requests/Congresso/`.
 
-3. **FormRequests nos módulos tocados (SEC-10)**  
-   Formulários, ACI, CE, Sites — validação tipada nos endpoints que ainda usam `Request` cru.
+3. **SEC-10 — FormRequests** — ✅  
+   ACI, CE, Formulários (sinodal/federação/complementar), Sites/Eventos, TrocarSenha, Digesto, Transferências, Linktree (`url:http,https`).  
+   Teste: `LinktreeApiTest::test_add_link_rejects_non_http_schemes`.
+
+## Ainda pendente (próximas ondas)
 
 4. **Deduplicar Instâncias / Diretorias / Formulários (Q-02 / CA-08)**  
    Traits/parametrização ao tocar nos CRUDs; sem campanha global.
 
 5. **Código morto + boy scout (CA-10 / Q-07)**  
-   Remover órfãos confirmados; tipagem ao editar.
+   Remover órfãos confirmados; tipagem ao editar. Residual: ownership em `FormularioComplementar*::update`.
 
-6. **Backlog Fase 4 (quando couber)**  
+6. **Backlog Fase 4** — ⏳  
    - Throttle dedicado no login  
    - Validação Telegram webhook  
    - Policies pontuais onde IDOR ainda aparecer  
    - PERF-11 (generated columns) — janela própria, alto risco  
    - Avaliar Sanctum vs tokens custom  
 
-## Deploy imediato (este PR)
+## Deploy (PR #66 / produção)
 
 1. `php artisan migrate` (tabela `jobs` + drop produtos/avisos)  
 2. Worker Hostinger **antes** de `QUEUE_CONNECTION=database`  

@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+
+use App\Services\LogErroService;
 use App\Models\ComissaoExecutiva\DelegadoComissaoExecutiva;
 use App\Services\ComissaoExecutivaService;
-use Illuminate\Http\Request;
+use App\Http\Requests\ComissaoExecutiva\UpdateDelegadoExecutivaRequest;
 use Illuminate\View\View;
 
 class DelegadoComissaoExecutivaController extends Controller
@@ -19,10 +21,10 @@ class DelegadoComissaoExecutivaController extends Controller
         ]);
     }
 
-    public function update(Request $request, DelegadoComissaoExecutiva $delegado)
+    public function update(UpdateDelegadoExecutivaRequest $request, DelegadoComissaoExecutiva $delegado)
     {
         try {
-            ComissaoExecutivaService::updateDelegadoExecutiva($request->all(), $delegado);
+            ComissaoExecutivaService::updateDelegadoExecutiva($request->validated(), $delegado);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => true,
@@ -30,10 +32,11 @@ class DelegadoComissaoExecutivaController extends Controller
                 ]
             ]);
         } catch (\Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
-                    'texto' => $th->getMessage()
+                    'texto' => 'Algo deu Errado!'
                 ]
             ]);
         }

@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers\Formularios;
 
+
+use App\Services\LogErroService;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreFormularioSinodalRequest;
 use App\Services\ComissaoExecutivaService;
 use App\Services\Estatistica\EstatisticaService;
 use App\Services\Formularios\FormularioSinodalService;
@@ -28,7 +31,7 @@ class FormularioSinodalController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreFormularioSinodalRequest $request)
     {
         try {
             FormularioSinodalService::store($request);
@@ -39,6 +42,7 @@ class FormularioSinodalController extends Controller
                 ]
             ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
@@ -50,7 +54,7 @@ class FormularioSinodalController extends Controller
     }
 
 
-    public function salvarPreenchimento(Request $request)
+    public function salvarPreenchimento(StoreFormularioSinodalRequest $request)
     {
         try {
             FormularioSinodalService::store($request, true);
@@ -61,6 +65,7 @@ class FormularioSinodalController extends Controller
                 ]
             ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
@@ -77,7 +82,8 @@ class FormularioSinodalController extends Controller
             $response = FormularioSinodalService::showFormulario($request->id);
             return response()->json(['data' => $response]);
         } catch (\Throwable $th) {
-            return response()->json(['erro' => $th->getMessage()]);
+            LogErroService::registrarExcecao($th);
+            return response()->json(['erro' => 'Algo deu Errado!']);
         }
     }
 
@@ -87,7 +93,8 @@ class FormularioSinodalController extends Controller
             $response = FormularioSinodalService::totalizador($request->id);
             return response()->json(['data' => $response]);
         } catch (\Throwable $th) {
-            return response()->json(['erro' => $th->getMessage()]);
+            LogErroService::registrarExcecao($th);
+            return response()->json(['erro' => 'Algo deu Errado!']);
         }
     }
 
@@ -97,7 +104,8 @@ class FormularioSinodalController extends Controller
         try {
             return response()->json(FormularioSinodalService::getFederacoes());
         } catch (\Throwable $th) {
-            return response()->json($th->getMessage(), 400);
+            LogErroService::registrarExcecao($th);
+            return response()->json(['erro' => 'Algo deu Errado!'], 400);
         }
     }
 
@@ -118,6 +126,7 @@ class FormularioSinodalController extends Controller
                 'formulario' => FormularioSinodalService::getFormulario($ano)
             ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->route('dashboard.formularios-sinodal.index')->with([
                 'mensagem' => [
                     'status' => false,
@@ -148,10 +157,11 @@ class FormularioSinodalController extends Controller
                 ]
             ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
-                    'texto' => 'Algo deu Errado!. ' . $th->getMessage()
+                    'texto' => 'Algo deu Errado!'
                 ]
             ]);
         }

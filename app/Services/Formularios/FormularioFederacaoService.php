@@ -62,11 +62,11 @@ class FormularioFederacaoService
             $totalizador = self::totalizador($request->federacao_id);
             $programacoes = array_map(function($item) {
                 return intval($item);
-            }, $request->programacoes);
+            }, $request->programacoes ?? []);
             $organizacao = CamposFormularioService::mapearInteiros($request->organizacao);
             $estrutura = array_map(function($item) {
                 return intval($item);
-            }, $request->estrutura);
+            }, $request->estrutura ?? []);
             $formulario = FormularioFederacao::updateOrCreate(
                 [
                     'ano_referencia' => $anoReferencia,

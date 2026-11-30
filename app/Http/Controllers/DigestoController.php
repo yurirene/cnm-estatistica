@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+
+use App\Services\LogErroService;
 use App\DataTables\DigestoDataTable;
+use App\Http\Requests\Digestos\StoreDigestoRequest;
+use App\Http\Requests\Digestos\UpdateDigestoRequest;
 use App\Models\Digesto;
 use App\Services\DigestoService;
-use Illuminate\Http\Request;
 use Throwable;
 
 class DigestoController extends Controller
@@ -19,6 +22,7 @@ class DigestoController extends Controller
                 'completude' => DigestoService::contagemCompletude(),
             ]);
         } catch (\Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->route('dashboard.home')->with([
                 'mensagem' => [
                     'status' => false,
@@ -37,6 +41,7 @@ class DigestoController extends Controller
                 'comissoes' => DigestoService::getComissoes(),
             ]);
         } catch (\Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->route('dashboard.home')->with([
                 'mensagem' => [
                     'status' => false,
@@ -46,12 +51,9 @@ class DigestoController extends Controller
         }
     }
 
-    public function store(Request $request)
+    public function store(StoreDigestoRequest $request)
     {
         try {
-            $request->validate([
-                'arquivo' => ['required', 'file', 'mimes:pdf,doc,docx', 'max:10240'],
-            ]);
             DigestoService::store($request);
             return redirect()->route('dashboard.digestos.index')->with([
                 'mensagem' => [
@@ -60,6 +62,7 @@ class DigestoController extends Controller
                 ]
             ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->route('dashboard.digestos.index')->with([
                 'mensagem' => [
                     'status' => false,
@@ -82,6 +85,7 @@ class DigestoController extends Controller
                 'digesto' => $digesto,
             ]);
         } catch (\Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->route('dashboard.home')->with([
                 'mensagem' => [
                     'status' => false,
@@ -91,12 +95,9 @@ class DigestoController extends Controller
         }
     }
 
-    public function update(Digesto $digesto, Request $request)
+    public function update(Digesto $digesto, UpdateDigestoRequest $request)
     {
         try {
-            $request->validate([
-                'arquivo' => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:10240'],
-            ]);
             DigestoService::update($digesto, $request);
             return redirect()->route('dashboard.digestos.index')->with([
                 'mensagem' => [
@@ -105,6 +106,7 @@ class DigestoController extends Controller
                 ]
             ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->route('dashboard.digestos.index')->with([
                 'mensagem' => [
                     'status' => false,
@@ -126,6 +128,7 @@ class DigestoController extends Controller
                 ]
             ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->route('dashboard.digestos.index')->with([
                 'mensagem' => [
                     'status' => false,

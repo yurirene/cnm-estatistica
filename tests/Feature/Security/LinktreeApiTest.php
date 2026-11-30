@@ -69,6 +69,26 @@ class LinktreeApiTest extends TestCase
         $this->assertDatabaseMissing('link_trees', ['id' => $link->id]);
     }
 
+    public function test_add_link_rejects_non_http_schemes(): void
+    {
+        $user = $this->createUserWithRole(User::ROLE_DIRETORIA, [
+            'password' => Hash::make('secret-pass'),
+        ]);
+        $token = $user->createToken('linktree')->plainTextToken;
+
+        foreach (['javascript:alert(1)', 'data:text/html;base64,PHNjcmlwdD4=', 'ftp://example.com/arquivo'] as $url) {
+            $this->withToken($token)
+                ->postJson('/api/linktree/links', [
+                    'name' => 'Malicioso',
+                    'url' => $url,
+                ])
+                ->assertStatus(422)
+                ->assertJsonValidationErrors('url');
+        }
+
+        $this->assertDatabaseMissing('link_trees', ['name' => 'Malicioso']);
+    }
+
     public function test_non_diretoria_cannot_use_linktree_api(): void
     {
         $user = $this->createUserWithRole(User::ROLE_SINODAL, [

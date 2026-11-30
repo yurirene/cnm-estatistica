@@ -68,7 +68,7 @@ class EventoService
             $evento->update([
                 "nome" => $request['nome'],
                 "data_inicio" => $request['data_inicio'],
-                "data_fim" => $request['data_fim'],
+                "data_fim" => $request['data_fim'] ?? null,
                 "descricao" => \App\Support\HtmlSanitizer::clean($request['descricao'] ?? ''),
                 "form" => $form,
                 "path_arte_1" => $pathArte1,

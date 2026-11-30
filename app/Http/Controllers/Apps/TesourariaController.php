@@ -76,12 +76,9 @@ class TesourariaController extends Controller
                 ]
                 ]);
         } catch (Throwable $th) {
-            LogErroService::registrar([
+            LogErroService::registrarExcecao($th, [
                 'modulo' => 'tesouraria',
-                'mensagem' => $th->getMessage(),
-                'trace' => $th->getTraceAsString(),
-                'dados' => $request->all(),
-                'user_id' => auth()->id() ?? null,
+                'dados' => $request->except(['password', 'password_confirmation', '_token']),
             ]);
             return redirect()->back()->with([
                 'mensagem' => [
@@ -128,12 +125,9 @@ class TesourariaController extends Controller
                 ]
                 ]);
         } catch (Throwable $th) {
-            LogErroService::registrar([
+            LogErroService::registrarExcecao($th, [
                 'modulo' => 'tesouraria',
-                'mensagem' => $th->getMessage(),
-                'trace' => $th->getTraceAsString(),
-                'dados' => $request->all(),
-                'user_id' => auth()->id() ?? null,
+                'dados' => $request->except(['password', 'password_confirmation', '_token']),
             ]);
             return redirect()->back()->with([
                 'mensagem' => [
@@ -163,12 +157,9 @@ class TesourariaController extends Controller
                 ]
                 ]);
         } catch (Throwable $th) {
-            LogErroService::registrar([
+            LogErroService::registrarExcecao($th, [
                 'modulo' => 'tesouraria',
-                'mensagem' => $th->getMessage(),
-                'trace' => $th->getTraceAsString(),
-                'dados' => $request->all(),
-                'user_id' => auth()->id() ?? null,
+                'dados' => $request->except(['password', 'password_confirmation', '_token']),
             ]);
             return redirect()->back()->with([
                 'mensagem' => [
