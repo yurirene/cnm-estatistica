@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+
+use App\Services\LogErroService;
 use App\DataTables\MissionariosDataTable;
 use App\Models\Missionario;
 use App\Models\Regiao;
@@ -19,6 +21,7 @@ class AdoteMissionarioController extends Controller
                 'regioes' => AdoteMissionarioService::getRegioes(),
             ]);
         } catch (\Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->route('dashboard.home')->with([
                 'mensagem' => [
                     'status' => false,
@@ -37,6 +40,7 @@ class AdoteMissionarioController extends Controller
                 'estadosPorRegiao' => AdoteMissionarioService::getEstadosPorRegiao(),
             ]);
         } catch (\Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->route('dashboard.adote-missionario.index')->with([
                 'mensagem' => [
                     'status' => false,
@@ -60,10 +64,11 @@ class AdoteMissionarioController extends Controller
         } catch (ValidationException $th) {
             throw $th;
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
-                    'texto' => $th->getMessage() ?: 'Algo deu Errado!',
+                    'texto' => 'Algo deu Errado!',
                 ],
             ])->withInput();
         }
@@ -81,6 +86,7 @@ class AdoteMissionarioController extends Controller
                 'estadosPorRegiao' => AdoteMissionarioService::getEstadosPorRegiao(),
             ]);
         } catch (\Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->route('dashboard.adote-missionario.index')->with([
                 'mensagem' => [
                     'status' => false,
@@ -104,10 +110,11 @@ class AdoteMissionarioController extends Controller
         } catch (ValidationException $th) {
             throw $th;
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
-                    'texto' => $th->getMessage() ?: 'Algo deu Errado!',
+                    'texto' => 'Algo deu Errado!',
                 ],
             ])->withInput();
         }
@@ -125,6 +132,7 @@ class AdoteMissionarioController extends Controller
                 ],
             ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->route('dashboard.adote-missionario.index')->with([
                 'mensagem' => [
                     'status' => false,
@@ -146,6 +154,7 @@ class AdoteMissionarioController extends Controller
                 ],
             ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
@@ -172,6 +181,7 @@ class AdoteMissionarioController extends Controller
                 'agenciaFiltro' => $agencia,
             ]);
         } catch (\Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->route('dashboard.home')->with([
                 'mensagem' => [
                     'status' => false,
@@ -193,10 +203,11 @@ class AdoteMissionarioController extends Controller
                 ],
             ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->route('dashboard.adote-missionario.escolher')->with([
                 'mensagem' => [
                     'status' => false,
-                    'texto' => $th->getMessage() ?: 'Algo deu Errado!',
+                    'texto' => 'Algo deu Errado!',
                 ],
             ]);
         }
@@ -214,10 +225,11 @@ class AdoteMissionarioController extends Controller
                 ],
             ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->route('dashboard.adote-missionario.index')->with([
                 'mensagem' => [
                     'status' => false,
-                    'texto' => $th->getMessage() ?: 'Algo deu Errado na sincronização JMN!',
+                    'texto' => 'Algo deu Errado na sincronização JMN!',
                 ],
             ]);
         }
@@ -235,10 +247,11 @@ class AdoteMissionarioController extends Controller
                 ],
             ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->route('dashboard.adote-missionario.index')->with([
                 'mensagem' => [
                     'status' => false,
-                    'texto' => $th->getMessage() ?: 'Algo deu Errado na sincronização APMT!',
+                    'texto' => 'Algo deu Errado na sincronização APMT!',
                 ],
             ]);
         }
@@ -258,6 +271,7 @@ class AdoteMissionarioController extends Controller
                 ],
             ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->route('dashboard.adote-missionario.index')->with([
                 'mensagem' => [
                     'status' => false,

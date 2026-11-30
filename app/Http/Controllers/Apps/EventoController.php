@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Apps\AtualizarEventoRequest;
+use App\Http\Requests\Apps\InscricaoEventoRequest;
 use App\Models\Apps\Site\EventoInscrito;
 use App\Models\Apps\Site\ModeloSite;
 use App\Models\Apps\Site\Site;
@@ -11,7 +13,6 @@ use App\Services\Apps\EventoService;
 use App\Services\Apps\SiteService;
 use App\Services\LogErroService;
 use Exception;
-use Illuminate\Http\Request;
 
 class EventoController extends Controller
 {
@@ -19,13 +20,13 @@ class EventoController extends Controller
      * Método para atualizar as configurações do evento
      *
      * @param string $evento_id
-     * @param Request $request
+     * @param AtualizarEventoRequest $request
      * @return void
      */
-    public function atualizar(string $evento_id, Request $request)
+    public function atualizar(string $evento_id, AtualizarEventoRequest $request)
     {
         try {
-            EventoService::atualizarConfig($evento_id, $request->all());
+            EventoService::atualizarConfig($evento_id, $request->validated());
             return redirect()->route('dashboard.apps.sites.index')->with([
                 'mensagem' => [
                     'status' => true,
@@ -80,15 +81,15 @@ class EventoController extends Controller
      * Método para persistir a inscrição no banco de dados
      *
      * @param string $sigla
-     * @param Request $request
+     * @param InscricaoEventoRequest $request
      * @return void
      */
-    public function inscricao(string $sigla, Request $request)
+    public function inscricao(string $sigla, InscricaoEventoRequest $request)
     {
         try {
             $sinodal = Sinodal::where('sigla', $sigla)->first();
             $evento = $sinodal->evento;
-            EventoService::inscricao($evento, $request->all());
+            EventoService::inscricao($evento, $request->validated());
             return redirect()->route('meusite.evento', $sigla)->with([
                 'status' => true,
             ]);
@@ -127,7 +128,7 @@ class EventoController extends Controller
             ]);
             return response()->json([
                 'mensagem' => 'Erro ao atualizar!',
-                'mensagem_erro' => $th->getMessage()
+                'mensagem_erro' => 'Algo deu Errado!'
             ], 500);
         }
     }
@@ -190,7 +191,7 @@ class EventoController extends Controller
             ]);
             return response()->json([
                 'mensagem' => 'Erro ao atualizar!',
-                'mensagem_erro' => $th->getMessage()
+                'mensagem_erro' => 'Algo deu Errado!'
             ], 500);
         }
     }
@@ -222,7 +223,7 @@ class EventoController extends Controller
             ]);
             return redirect()->route('dashboard.apps.sites.index')->with([
                 'mensagem' => [
-                    'status' => true,
+                    'status' => false,
                     'texto' => 'Erro ao remover o Inscrito!'
                 ],
                 'aba' => 'inscritos'
@@ -258,7 +259,7 @@ class EventoController extends Controller
             ]);
             return redirect()->route('dashboard.apps.sites.index')->with([
                 'mensagem' => [
-                    'status' => true,
+                    'status' => false,
                     'texto' => 'Erro ao realizar operação!'
                 ],
                 'aba' => 'inscritos'

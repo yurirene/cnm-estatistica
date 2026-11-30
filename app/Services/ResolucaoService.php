@@ -380,7 +380,7 @@ class ResolucaoService
         foreach (['Y-m-d', 'd/m/Y', 'd-m-Y'] as $formato) {
             try {
                 return Carbon::createFromFormat($formato, $valor)->format('Y-m-d');
-            } catch (\Throwable) {
+            } catch (\InvalidArgumentException) {
             }
         }
 

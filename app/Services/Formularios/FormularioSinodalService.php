@@ -53,11 +53,11 @@ class FormularioSinodalService
             }
             $programacoes = array_map(function($item) {
                 return intval($item);
-            }, $request->programacoes);
+            }, $request->programacoes ?? []);
             $organizacao = CamposFormularioService::mapearInteiros($request->organizacao);
             $estrutura = array_map(function($item) {
                 return intval($item);
-            }, $request->estrutura);
+            }, $request->estrutura ?? []);
 
             $totalizador = TotalizadorFormularioSinodalService::totalizador($request->sinodal_id);
 

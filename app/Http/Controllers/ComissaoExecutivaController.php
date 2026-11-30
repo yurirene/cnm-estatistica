@@ -6,12 +6,16 @@ use App\DataTables\ComissaoExecutiva\DelegadosDataTable;
 use App\DataTables\ComissaoExecutiva\ReunioesDataTable;
 use App\DataTables\ComissaoExecutiva\DocumentoRecebidoDataTable;
 use App\DataTables\ComissaoExecutiva\Sinodais\ReunioesCEDataTable;
+use App\Http\Requests\ComissaoExecutiva\EnviarDocumentoCeRequest;
+use App\Http\Requests\ComissaoExecutiva\StoreDelegadoCeRequest;
+use App\Http\Requests\ComissaoExecutiva\StoreReuniaoCeRequest;
+use App\Http\Requests\ComissaoExecutiva\UpdateDelegadoCeRequest;
+use App\Http\Requests\ComissaoExecutiva\UpdateReuniaoCeRequest;
 use App\Models\ComissaoExecutiva\DelegadoComissaoExecutiva;
 use App\Models\ComissaoExecutiva\Reuniao;
 use App\Services\ComissaoExecutivaService;
 use App\Services\LogErroService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -24,6 +28,7 @@ class ComissaoExecutivaController extends Controller
                 'isSinodal' => false
             ]);
         } catch (\Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->route('dashboard.home')->with([
                 'mensagem' => [
                     'status' => false,
@@ -95,10 +100,10 @@ class ComissaoExecutivaController extends Controller
     }
 
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreReuniaoCeRequest $request): RedirectResponse
     {
         try {
-            ComissaoExecutivaService::store($request->all());
+            ComissaoExecutivaService::store($request->validated());
             return redirect()->route('dashboard.comissao-executiva.index')->with([
                 'mensagem' => [
                     'status' => true,
@@ -106,20 +111,21 @@ class ComissaoExecutivaController extends Controller
                 ]
             ]);
         } catch (\Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
-                    'texto' => $th->getMessage()
+                    'texto' => 'Algo deu Errado!'
                 ]
             ]);
         }
     }
 
 
-    public function update(Request $request, Reuniao $reuniao): RedirectResponse
+    public function update(UpdateReuniaoCeRequest $request, Reuniao $reuniao): RedirectResponse
     {
         try {
-            ComissaoExecutivaService::update($request->all(), $reuniao);
+            ComissaoExecutivaService::update($request->validated(), $reuniao);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => true,
@@ -127,6 +133,7 @@ class ComissaoExecutivaController extends Controller
                 ]
             ]);
         } catch (\Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
@@ -148,10 +155,11 @@ class ComissaoExecutivaController extends Controller
                 ]
             ]);
         } catch (\Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
-                    'texto' => $th->getMessage()
+                    'texto' => 'Algo deu Errado!'
                 ]
             ]);
         }
@@ -167,6 +175,7 @@ class ComissaoExecutivaController extends Controller
                 ]
             ]);
         } catch (\Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
@@ -189,22 +198,10 @@ class ComissaoExecutivaController extends Controller
     }
 
 
-    public function enviarDocumento(Request $request): RedirectResponse
+    public function enviarDocumento(EnviarDocumentoCeRequest $request): RedirectResponse
     {
-        $request->validate(
-            [
-                'arquivo' => 'mimes:pdf|max:1000', // 1 Mb,
-                'titulo' => 'required'
-            ],
-            [
-                '*.mimes' => 'O arquivo precisa ser um PDF',
-                '*.max' => 'O arquivo precisa ter no máximo 1 Mb',
-                'titulo.required' => 'O campo não pode estar vazio'
-            ]
-        );
-
         try {
-            ComissaoExecutivaService::salvarDocumento($request->all());
+            ComissaoExecutivaService::salvarDocumento($request->validated());
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => true,
@@ -212,10 +209,11 @@ class ComissaoExecutivaController extends Controller
                 ]
             ]);
         } catch (\Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
-                    'texto' => $th->getMessage()
+                    'texto' => 'Algo deu Errado!'
                 ]
             ]);
         }
@@ -232,10 +230,11 @@ class ComissaoExecutivaController extends Controller
                 ]
             ]);
         } catch (\Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
-                    'texto' => $th->getMessage()
+                    'texto' => 'Algo deu Errado!'
                 ]
             ]);
         }
@@ -252,10 +251,11 @@ class ComissaoExecutivaController extends Controller
                 ]
             ]);
         } catch (\Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
-                    'texto' => $th->getMessage()
+                    'texto' => 'Algo deu Errado!'
                 ]
             ]);
         }
@@ -278,25 +278,10 @@ class ComissaoExecutivaController extends Controller
         ]);
     }
 
-    public function storeDelegado(Request $request): RedirectResponse
+    public function storeDelegado(StoreDelegadoCeRequest $request): RedirectResponse
     {
-        $request->validate([
-            'nome' => 'required|string|max:255',
-            'cpf' => 'required|string|max:14',
-            'credencial' => 'required|file|mimes:pdf,jpg,jpeg,png|max:2048',
-            'telefone' => 'required|string|max:15',
-        ], [
-            'nome.required' => 'O nome do delegado é obrigatório',
-            'cpf.required' => 'O CPF é obrigatório',
-            'credencial.required' => 'A credencial é obrigatória',
-            'credencial.mimes' => 'A credencial deve ser um arquivo PDF ou imagem',
-            'credencial.max' => 'A credencial deve ter no máximo 2MB',
-            'telefone.required' => 'O telefone é obrigatório',
-            'telefone.max' => 'O telefone deve ter no máximo 15 caracteres'
-        ]);
-
         try {
-            ComissaoExecutivaService::storeDelegado($request->all());
+            ComissaoExecutivaService::storeDelegado($request->validated());
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => true,
@@ -312,31 +297,17 @@ class ComissaoExecutivaController extends Controller
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
-                    'texto' => $th->getMessage()
+                    'texto' => 'Algo deu Errado!'
                 ]
             ])
             ->withInput();
         }
     }
 
-    public function updateDelegado(Request $request, DelegadoComissaoExecutiva $delegado): RedirectResponse
+    public function updateDelegado(UpdateDelegadoCeRequest $request, DelegadoComissaoExecutiva $delegado): RedirectResponse
     {
-        $request->validate([
-            'nome' => 'required|string|max:255',
-            'cpf' => 'required|string|max:14',
-            'credencial' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
-            'telefone' => 'required|string|max:15',
-        ], [
-            'nome.required' => 'O nome do delegado é obrigatório',
-            'cpf.required' => 'O CPF é obrigatório',
-            'credencial.mimes' => 'A credencial deve ser um arquivo PDF ou imagem',
-            'credencial.max' => 'A credencial deve ter no máximo 2MB',
-            'telefone.required' => 'O telefone é obrigatório',
-            'telefone.max' => 'O telefone deve ter no máximo 15 caracteres'
-        ]);
-
         try {
-            ComissaoExecutivaService::updateDelegado($request->all(), $delegado);
+            ComissaoExecutivaService::updateDelegado($request->validated(), $delegado);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => true,
@@ -344,10 +315,11 @@ class ComissaoExecutivaController extends Controller
                 ]
             ]);
         } catch (\Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
-                    'texto' => $th->getMessage()
+                    'texto' => 'Algo deu Errado!'
                 ]
             ])
             ->withInput();

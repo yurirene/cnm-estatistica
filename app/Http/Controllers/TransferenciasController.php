@@ -6,13 +6,14 @@ use App\DataTables\Instancias\FederacaoDataTable;
 use App\DataTables\Instancias\LocalDataTable;
 use App\DataTables\TransferenciasFederacoesDataTable;
 use App\DataTables\TransferenciasUmpsDataTable;
+use App\Http\Requests\Transferencias\TransferirFederacaoRequest;
+use App\Http\Requests\Transferencias\TransferirUmpRequest;
 use App\Models\Federacao;
 use App\Models\Local;
 use App\Models\Sinodal;
 use App\Models\TransferenciaUnidade;
 use App\Services\Gamificacao\GamificacaoAtualizacaoService;
 use App\Services\LogErroService;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 
@@ -41,7 +42,7 @@ class TransferenciasController extends Controller
         }
     }
 
-    public function transferirFederacao(Request $request)
+    public function transferirFederacao(TransferirFederacaoRequest $request)
     {
         DB::beginTransaction();
         try {
@@ -88,11 +89,7 @@ class TransferenciasController extends Controller
             ]);
         } catch (\Throwable $th) {
             DB::rollBack();
-            LogErroService::registrar([
-                'msg' => $th->getMessage(),
-                'file' => $th->getFile(),
-                'line' => $th->getLine()
-            ]);
+            LogErroService::registrarExcecao($th);
             return redirect()->route('dashboard.transferencias.index')->with([
                 'mensagem' => [
                     'status' => false,
@@ -102,7 +99,7 @@ class TransferenciasController extends Controller
         }
     }
 
-    public function transferirUmp(Request $request)
+    public function transferirUmp(TransferirUmpRequest $request)
     {
         DB::beginTransaction();
         try {
@@ -142,11 +139,7 @@ class TransferenciasController extends Controller
             ]);
         } catch (\Throwable $th) {
             DB::rollBack();
-            LogErroService::registrar([
-                'msg' => $th->getMessage(),
-                'file' => $th->getFile(),
-                'line' => $th->getLine()
-            ]);
+            LogErroService::registrarExcecao($th);
             return redirect()->route('dashboard.transferencias.index', ['ump' => true])->with([
                 'mensagem' => [
                     'status' => false,

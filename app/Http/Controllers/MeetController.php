@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+
+use App\Services\LogErroService;
 use App\Exceptions\MeetApiException;
 use App\Models\MeetSala;
 use App\Models\User;
@@ -74,6 +76,8 @@ class MeetController extends Controller
         } catch (ValidationException $th) {
             throw $th;
         } catch (MeetApiException $th) {
+            // Mensagem da API é segura para o usuário; loga para suporte.
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->withInput()->with([
                 'mensagem' => [
                     'status' => false,

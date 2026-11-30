@@ -11,6 +11,11 @@ Conferir no `.env` do servidor antes de cada deploy:
   - Supervisor (VPS) ou cron por minuto:
     `php artisan queue:work --stop-when-empty --tries=3 --timeout=300`
 - [ ] `LOG_LEVEL=warning` — evita logs excessivos e vazamento de dados em `debug`/`info`.
+- [ ] Telegram de erros configurado (ver [telegram-erros.md](telegram-erros.md)):
+  - `TELEGRAM_BOT_API_TOKEN` e `TELEGRAM_BOT_API_CHAT_ID` preenchidos
+  - bot admin do canal/grupo
+  - `TELEGRAM_ERROS_ENABLED=true`
+  - teste com `LogErroService::registrarExcecao(new \RuntimeException('teste'))`
 
 Após alterar o `.env`:
 
