@@ -9,8 +9,13 @@ class ApiTokenSicomMiddleware
 {
     public function handle(Request $request, Closure $next)
     {
+        $expectedToken = (string) config('services.sicom.api_token');
+
+        if ($expectedToken === '') {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
         $authHeader = $request->header('Authorization');
-        $expectedToken = env('SICOM_API_TOKEN');
 
         if (!$authHeader || !preg_match('/Bearer\s+(.+)/', $authHeader, $matches)) {
             return response()->json(['message' => 'Unauthorized'], 401);
@@ -18,7 +23,7 @@ class ApiTokenSicomMiddleware
 
         $token = $matches[1];
 
-        if ($token !== $expectedToken) {
+        if (!hash_equals($expectedToken, $token)) {
             return response()->json(['message' => 'Invalid token'], 401);
         }
 

@@ -34,6 +34,8 @@ class EventoController extends Controller
                 ],
                 'aba' => 'evento'
             ]);
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e) {
+            throw $e;
         } catch (\Throwable $th) {
             LogErroService::registrar([
                 'message' => $th->getMessage(),
@@ -119,6 +121,8 @@ class EventoController extends Controller
             return response()->json([
                 'mensagem' => 'Status atualizado com Sucesso!'
             ], 200);
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e) {
+            throw $e;
         } catch (\Throwable $th) {
             LogErroService::registrar([
                 'message' => $th->getMessage(),
@@ -150,6 +154,8 @@ class EventoController extends Controller
                 ],
                 'aba' => 'evento'
             ]);
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e) {
+            throw $e;
         } catch (\Throwable $th) {
             LogErroService::registrar([
                 'message' => $th->getMessage(),
@@ -182,6 +188,8 @@ class EventoController extends Controller
                 'mensagem' => 'Status atualizado com Sucesso!',
                 'status' => $retorno
             ], 200);
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e) {
+            throw $e;
         } catch (\Throwable $th) {
             LogErroService::registrar([
                 'message' => $th->getMessage(),
@@ -214,6 +222,8 @@ class EventoController extends Controller
                 ],
                 'aba' => 'inscritos'
             ]);
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e) {
+            throw $e;
         } catch (\Throwable $th) {
             LogErroService::registrar([
                 'message' => $th->getMessage(),
@@ -250,6 +260,8 @@ class EventoController extends Controller
                 ],
                 'aba' => 'inscritos'
             ]);
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e) {
+            throw $e;
         } catch (\Throwable $th) {
             LogErroService::registrar([
                 'message' => $th->getMessage(),

@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Services\Formularios\ValidarFormularioService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class StoreFormularioLocalRequest extends FormRequest
 {
@@ -111,6 +112,7 @@ class StoreFormularioLocalRequest extends FormRequest
     {
         $role = Auth::user()->role->name;
         $data = [
+            'local_id' => ['required', Rule::in([(string) $this->user()?->local_id])],
             'perfil' => ['array', 'required', 'min:8'],
             'escolaridade' => ['array', 'required', 'min:5'],
             'estado_civil' => ['array', 'required', 'min:5'],

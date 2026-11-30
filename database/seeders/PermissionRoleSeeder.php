@@ -83,7 +83,6 @@ class PermissionRoleSeeder extends Seeder
                     'tesouraria'
                 ],
                 'permissions' => [
-                    'dashboard.sinodais.get-ranking',
                     'dashboard.sinodais.update-info',
                     'dashboard.comprovante-aci.index',
                     'dashboard.comprovante-aci.store',

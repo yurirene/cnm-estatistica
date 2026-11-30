@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Diretorias;
 
+use App\Http\Controllers\Concerns\RespondsWithFlash;
 use App\Http\Controllers\Controller;
 use App\Models\Diretorias\DiretoriaSinodal;
 use App\Services\ComissaoExecutivaService;
@@ -10,10 +11,13 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Gate;
 use Throwable;
 
 class DiretoriasSinodalController extends Controller
 {
+    use RespondsWithFlash;
+
     public function index(): View
     {
         return view('dashboard.diretoria.index', [
@@ -28,28 +32,13 @@ class DiretoriasSinodalController extends Controller
 
     public function update(Request $request, DiretoriaSinodal $diretoria): RedirectResponse
     {
+        $this->assertOwnership($diretoria);
+
         try {
             DiretoriaService::update($request->all(), $diretoria);
-            return redirect()->route('dashboard.diretoria-sinodal.index')->with([
-                'mensagem' => [
-                    'status' => true,
-                    'texto' => 'Operação realizada com Sucesso!'
-                ]
-                ]);
+            return $this->successRedirect('dashboard.diretoria-sinodal.index');
         } catch (Throwable $th) {
-            Log::error("erro ao atualizar", [
-                $th->getMessage(),
-                $th->getFile(),
-                $th->getLine()
-
-            ]);
-            return redirect()->back()->with([
-                'mensagem' => [
-                    'status' => false,
-                    'texto' => 'Algo deu Errado!'
-                ]
-            ])
-            ->withInput();
+            return $this->handleUnexpected($th, 'Algo deu Errado!');
         }
     }
 
@@ -78,5 +67,22 @@ class DiretoriasSinodalController extends Controller
                 ]
             ]);
         }
+    }
+
+    private function assertOwnership(DiretoriaSinodal $diretoria): void
+    {
+        $user = auth()->user();
+
+        abort_unless($user !== null, 403);
+
+        if (Gate::allows('isAdmin')) {
+            return;
+        }
+
+        abort_unless(
+            $user->sinodal_id !== null && $diretoria->sinodal_id === $user->sinodal_id,
+            403,
+            'Você não tem permissão para alterar esta diretoria.'
+        );
     }
 }

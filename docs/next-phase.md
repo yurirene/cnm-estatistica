@@ -12,23 +12,22 @@
    Controller ~791 LOC (antes ~1581). IDOR de update delegado fechado. FormRequests em `app/Http/Requests/Congresso/`.
 
 3. **SEC-10 — FormRequests** — ✅  
-   ACI, CE, Formulários (sinodal/federação/complementar), Sites/Eventos, TrocarSenha, Digesto, Transferências, Linktree (`url:http,https`).  
-   Teste: `LinktreeApiTest::test_add_link_rejects_non_http_schemes`.
+   ACI, CE, Formulários (sinodal/federação/complementar), Sites/Eventos, TrocarSenha, Digesto, Transferências.
+
+4. **Fase 4 (branch `security/fase4-throttle-idors-ca10`)** — ✅  
+   - iClaudia / ChatBot Telegram removidos (controller, interface, factory, rota `/api/iClaudia`)  
+   - Linktree removido (API, model, testes; migration drop `link_trees`)  
+   - Throttle dedicado no login web  
+   - IDORs fechados: Diretorias, Formulários complementares, Sites/Congresso, Categorias (Tesouraria)  
+   - CA-10: órfãos removidos e rotas quebradas corrigidas  
+   - Trait `RespondsWithFlash` adotada em Diretorias e Formulários complementares  
 
 ## Ainda pendente (próximas ondas)
 
-4. **Deduplicar Instâncias / Diretorias / Formulários (Q-02 / CA-08)**  
-   Traits/parametrização ao tocar nos CRUDs; sem campanha global.
-
-5. **Código morto + boy scout (CA-10 / Q-07)**  
-   Remover órfãos confirmados; tipagem ao editar. Residual: ownership em `FormularioComplementar*::update`.
-
-6. **Backlog Fase 4** — ⏳  
-   - Throttle dedicado no login  
-   - Validação Telegram webhook  
-   - Policies pontuais onde IDOR ainda aparecer  
-   - PERF-11 (generated columns) — janela própria, alto risco  
-   - Avaliar Sanctum vs tokens custom  
+5. **PERF-11** — generated columns / JSON materializado; janela própria, alto risco  
+6. **Sanctum** — avaliar se ainda há consumidores após remoção do Linktree  
+7. **Deduplicar Instâncias / Diretorias / Formulários (Q-02 / CA-08)** — traits/parametrização ao tocar nos CRUDs  
+8. **Chatbot (futuro)** — refazer do zero quando houver demanda  
 
 ## Deploy (PR #66 / produção)
 

@@ -165,6 +165,7 @@ class EventoService
      */
     public static function updateStatus(string $eventoId)
     {
+        self::assertEventoOwnership($eventoId);
         $evento = Evento::find($eventoId);
         $evento->update([
             'status' => !$evento->status
@@ -173,6 +174,7 @@ class EventoService
 
     public static function limparConfig(string $eventoId)
     {
+        self::assertEventoOwnership($eventoId);
         $evento = Evento::find($eventoId);
         $evento->update([
             'status' => 0,
@@ -235,6 +237,8 @@ class EventoService
      */
     public static function statusInscrito(string $eventoId, int $inscritoId): string
     {
+        self::assertEventoOwnership($eventoId);
+
         $inscrito = EventoInscrito::where('evento_id', $eventoId)
             ->where('id', $inscritoId)
             ->first();

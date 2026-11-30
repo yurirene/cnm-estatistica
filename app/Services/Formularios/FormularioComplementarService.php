@@ -16,8 +16,10 @@ use App\Services\Estatistica\EstatisticaService;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -141,12 +143,14 @@ class FormularioComplementarService
 
     public static function update(string $id, array $request, string $tipo)
     {
+        $classe = self::CLASSES[$tipo];
+        $formulario = $classe::findOrFail($id);
+        self::assertOwnership($formulario, $tipo);
+
         DB::beginTransaction();
         try {
             $referencias = self::referenciaCamposFormulario($request['formulario']);
             $request['formulario'] = self::padronizarFormulario($request['formulario']);
-            $classe = self::CLASSES[$tipo];
-            $formulario = $classe::find($id);
             $formulario->update([
                 'formulario' => $request['formulario'],
                 'referencias' => $referencias,
@@ -154,6 +158,9 @@ class FormularioComplementarService
             ]);
 
             DB::commit();
+        } catch (HttpExceptionInterface $e) {
+            DB::rollBack();
+            throw $e;
         } catch (Throwable $th) {
             DB::rollBack();
             Log::error('Erro ao atualizar o Formulário Complementar', [
@@ -163,6 +170,31 @@ class FormularioComplementarService
             ]);
             throw new Exception("Erro ao salvar o formulário", 1);
         }
+    }
+
+    /**
+     * Garante que o usuário autenticado é dono do formulário complementar
+     * (administrador pode atualizar qualquer um).
+     *
+     * @throws HttpExceptionInterface
+     */
+    public static function assertOwnership(Model $formulario, string $tipo): void
+    {
+        $user = auth()->user();
+
+        abort_unless($user !== null, 403);
+
+        if (Gate::allows('isAdmin')) {
+            return;
+        }
+
+        $campo = "{$tipo}_id";
+
+        abort_unless(
+            $user->{$campo} !== null && $formulario->{$campo} === $user->{$campo},
+            403,
+            'Você não tem permissão para alterar este formulário.'
+        );
     }
 
     public static function referenciaCamposFormulario(string $formulario) : array

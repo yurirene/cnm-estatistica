@@ -10,7 +10,9 @@ use App\Services\Estatistica\EstatisticaService;
 use App\Services\Formularios\FormularioComplementarService;
 use Carbon\Carbon;
 use Exception;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 
 class ColetorDadosService
@@ -90,10 +92,11 @@ class ColetorDadosService
      */
     public static function delete(string $id)
     {
+        $formulario = ColetorDados::findOrFail($id);
+        self::assertColetorOwnership($formulario);
+
         DB::beginTransaction();
         try {
-            $formulario = ColetorDados::findOrFail($id);
-            
             if (!$formulario->status && !empty($formulario->resposta)) {
                 throw new Exception("Formulário já respondido não pode ser removido", 1);
             }
@@ -109,6 +112,41 @@ class ColetorDadosService
             ]);
             throw new Exception("Erro ao Remover");
         }
+    }
+
+    /**
+     * Garante que o usuário autenticado pode manipular o formulário de coleta
+     * (mesma regra de ColetorDadosController::authorizeColetorRestaurar).
+     *
+     * @throws \Symfony\Component\HttpKernel\Exception\HttpExceptionInterface
+     */
+    public static function assertColetorOwnership(ColetorDados $formulario): void
+    {
+        $user = auth()->user();
+
+        abort_unless($user !== null, 403);
+
+        if (Gate::allows('isAdmin') || $user->role?->name === User::ROLE_DIRETORIA) {
+            return;
+        }
+
+        if ($user->local_id && $user->local_id === $formulario->local_id) {
+            return;
+        }
+
+        $local = Local::query()->find($formulario->local_id);
+
+        if ($local !== null) {
+            if ($user->federacao_id && $user->federacao_id === $local->federacao_id) {
+                return;
+            }
+
+            if ($user->sinodal_id && $user->sinodal_id === $local->sinodal_id) {
+                return;
+            }
+        }
+
+        abort(403, 'Você não tem permissão para remover este formulário.');
     }
 
     /**

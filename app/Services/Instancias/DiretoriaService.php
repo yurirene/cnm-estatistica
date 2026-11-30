@@ -208,6 +208,7 @@ class DiretoriaService
      */
     public static function update(array $dados, Model $diretoria): void
     {
+        unset($dados['local_id'], $dados['federacao_id'], $dados['sinodal_id']);
         $diretoria->update($dados);
     }
 
