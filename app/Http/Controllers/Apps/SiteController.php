@@ -3,6 +3,10 @@
 namespace App\Http\Controllers\Apps;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Apps\AdicionarGaleriaRequest;
+use App\Http\Requests\Apps\AtualizarFotoDiretoriaRequest;
+use App\Http\Requests\Apps\AtualizarSiteConfigRequest;
+use App\Http\Requests\Apps\NovaSecretariaRequest;
 use App\Models\Apps\Site\Evento;
 use App\Models\Apps\Site\ModeloSite;
 use App\Models\Apps\Site\Site;
@@ -10,7 +14,6 @@ use App\Models\Sinodal;
 use App\Services\Apps\EventoService;
 use App\Services\Apps\SiteService;
 use App\Services\LogErroService;
-use Illuminate\Http\Request;
 
 class SiteController extends Controller
 {
@@ -34,10 +37,10 @@ class SiteController extends Controller
         ]);
     }
 
-    public function atualizar(string $sinodal_id, Request $request)
+    public function atualizar(string $sinodal_id, AtualizarSiteConfigRequest $request)
     {
         try {
-            SiteService::atualizarConfig($sinodal_id, $request->all());
+            SiteService::atualizarConfig($sinodal_id, $request->validated());
             return response()->json([
                 'mensagem' => 'Informação atualizada com Sucesso!'
             ], 200);
@@ -51,7 +54,7 @@ class SiteController extends Controller
 
             return response()->json([
                 'mensagem' => 'Erro ao atualizar!',
-                'mensagem_erro' => $th->getMessage()
+                'mensagem_erro' => 'Algo deu Errado!'
             ], 500);
         }
     }
@@ -82,7 +85,7 @@ class SiteController extends Controller
         }
     }
 
-    public function adicionarGaleria(string $sinodal_id, Request $request)
+    public function adicionarGaleria(string $sinodal_id, AdicionarGaleriaRequest $request)
     {
         try {
             SiteService::adicionarNaGaleria($sinodal_id, $request);
@@ -132,7 +135,7 @@ class SiteController extends Controller
         }
     }
 
-    public function atualizarFotoDiretoria(string $sinodal_id, Request $request)
+    public function atualizarFotoDiretoria(string $sinodal_id, AtualizarFotoDiretoriaRequest $request)
     {
         try {
             SiteService::atualizarFotoDiretoria($sinodal_id, $request);
@@ -157,7 +160,7 @@ class SiteController extends Controller
         }
     }
 
-    public function novaSecretaria(string $sinodal_id, Request $request)
+    public function novaSecretaria(string $sinodal_id, NovaSecretariaRequest $request)
     {
         try {
             SiteService::novaSecretaria($sinodal_id, $request);

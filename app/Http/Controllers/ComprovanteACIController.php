@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers;
 
+
+use App\Services\LogErroService;
 use App\DataTables\ComprovanteAciDataTable;
+use App\Http\Requests\StoreComprovanteAciRequest;
 use App\Models\ComprovanteACI;
 use App\Models\Parametro;
 use App\Services\ComprovanteAciService;
 use App\Services\Estatistica\EstatisticaService;
 use App\Services\Gamificacao\GamificacaoHook;
-use Illuminate\Http\Request;
 use Throwable;
 
 class ComprovanteACIController extends Controller
@@ -21,10 +23,10 @@ class ComprovanteACIController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreComprovanteAciRequest $request)
     {
         try {
-            ComprovanteAciService::store($request);
+            ComprovanteAciService::store($request->validated());
             return redirect()->route('dashboard.comprovante-aci.index')->with([
                 'mensagem' => [
                     'status' => true,
@@ -32,6 +34,7 @@ class ComprovanteACIController extends Controller
                 ]
                 ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
@@ -54,6 +57,7 @@ class ComprovanteACIController extends Controller
                 ]
                 ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
@@ -76,6 +80,7 @@ class ComprovanteACIController extends Controller
                 ]
                 ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,

@@ -2,8 +2,6 @@
 
 namespace App\Exceptions;
 
-use RuntimeException;
-
-class GamificacaoException extends RuntimeException
+class GamificacaoException extends DomainException
 {
 }

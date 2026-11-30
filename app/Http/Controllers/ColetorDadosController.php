@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+
+use App\Services\LogErroService;
 use App\DataTables\ColetorDadosDataTable;
 use App\Exceptions\ColetaDadosException;
 use App\Models\Local;
@@ -17,6 +19,7 @@ class ColetorDadosController extends Controller
         try {
             return $dataTable->render('dashboard.coletor-dados.index');
         } catch (\Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->route('dashboard.home')->with([
                 'mensagem' => [
                     'status' => false,
@@ -37,6 +40,7 @@ class ColetorDadosController extends Controller
                 ]
             ]);
         } catch (\Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
@@ -62,6 +66,7 @@ class ColetorDadosController extends Controller
         } catch (ColetaDadosException $e) {
             $mensagem = $e->getMessage();
         } catch (\Throwable $th) {
+            LogErroService::registrarExcecao($th);
             $mensagem = 'Algo deu Errado!';
         }
 
@@ -85,6 +90,7 @@ class ColetorDadosController extends Controller
                 ]
             ]);
         } catch (\Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
@@ -111,6 +117,7 @@ class ColetorDadosController extends Controller
 
             return view('coletor-dados.formulario', $dados);
         } catch (\Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->route('coletor-dados.login')->with([
                 'mensagem' => [
                     'status' => false,
@@ -137,6 +144,7 @@ class ColetorDadosController extends Controller
         } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e) {
             throw $e;
         } catch (\Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,

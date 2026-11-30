@@ -15,14 +15,13 @@ class Handler extends ExceptionHandler
      *
      * @var array<int, class-string<Throwable>>
      */
-
     protected $dontReport = [
         \Illuminate\Auth\AuthenticationException::class,
         \Illuminate\Auth\Access\AuthorizationException::class,
         \Illuminate\Validation\ValidationException::class,
         \Illuminate\Session\TokenMismatchException::class,
-        \Illuminate\Validation\ValidationException::class,
-        NotFoundHttpException::class
+        NotFoundHttpException::class,
+        DomainException::class,
     ];
 
     /**
@@ -34,17 +33,30 @@ class Handler extends ExceptionHandler
         'current_password',
         'password',
         'password_confirmation',
+        'antiga_senha',
+        'nova_senha',
+        'token',
     ];
 
     /**
      * Register the exception handling callbacks for the application.
-     *
-     * @return void
      */
-    public function register()
+    public function register(): void
     {
-        $this->reportable(function (Throwable $e) {
-            //
+        $this->renderable(function (DomainException $e, $request) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => false,
+                    'mensagem' => $e->getMessage(),
+                ], 422);
+            }
+
+            return redirect()->back()->withInput()->with([
+                'mensagem' => [
+                    'status' => false,
+                    'texto' => $e->getMessage(),
+                ],
+            ]);
         });
     }
 
@@ -52,24 +64,24 @@ class Handler extends ExceptionHandler
     {
         try {
             if (
-                env('APP_ENV') == 'local'
-                || in_array(get_class($exception), $this->dontReport)
+                app()->isLocal()
+                || in_array(get_class($exception), $this->dontReport, true)
             ) {
                 return parent::render($request, $exception);
             }
 
             LogErroService::registrar([
-                'message'    => $exception->getMessage(),
-                'line'       => $exception->getLine(),
-                'file'       => $exception->getFile(),
-                'metodo'     => $request->method(),
-                'tipo_erro'  => get_class($exception),
-                'IP'         => $request->ip(),
-                'uri'        => $request->fullUrl(),
-		        'body'	     => json_encode($request->all()),
-                'trace'      => $exception->getTraceAsString()
+                'message' => $exception->getMessage(),
+                'line' => $exception->getLine(),
+                'file' => $exception->getFile(),
+                'metodo' => $request->method(),
+                'tipo_erro' => get_class($exception),
+                'IP' => $request->ip(),
+                'uri' => $request->fullUrl(),
+                'body' => json_encode($request->except($this->dontFlash)),
+                'trace' => $exception->getTraceAsString(),
             ]);
-        } catch (\Exception $e) {
+        } catch (Throwable $e) {
             Log::error($e->getMessage());
             Log::error($e->getTraceAsString());
         }

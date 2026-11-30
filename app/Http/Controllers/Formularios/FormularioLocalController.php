@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Formularios;
 
+
+use App\Services\LogErroService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreFormularioLocalRequest;
 use App\Models\Parametro;
@@ -49,6 +51,7 @@ class FormularioLocalController extends Controller
                 ]
             ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => false,
@@ -66,7 +69,8 @@ class FormularioLocalController extends Controller
 
             return response()->json(['data' => $response]);
         } catch (Throwable $th) {
-            return response()->json(['erro' => $th->getMessage()]);
+            LogErroService::registrarExcecao($th);
+            return response()->json(['erro' => 'Algo deu Errado!']);
         }
     }
 
@@ -88,6 +92,7 @@ class FormularioLocalController extends Controller
                 'formulario' => FormularioLocalService::getFormulario($ano)
             ]);
         } catch (Throwable $th) {
+            LogErroService::registrarExcecao($th);
             return redirect()->route('dashboard.formularios-locais.index')->with([
                 'mensagem' => [
                     'status' => false,

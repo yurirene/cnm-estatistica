@@ -74,8 +74,8 @@ class LinktreeController extends Controller
         $this->ensureDiretoria($request->user());
 
         $validated = $request->validate([
-            'name' => ['required', 'string'],
-            'url' => ['required', 'string'],
+            'name' => ['required', 'string', 'max:255'],
+            'url' => ['required', 'url:http,https', 'max:2048'],
         ]);
         LinkTree::create($validated);
 

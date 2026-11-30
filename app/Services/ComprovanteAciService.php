@@ -9,7 +9,7 @@ use App\Models\ValorAciAno;
 use App\Services\Estatistica\EstatisticaService;
 use App\Services\Gamificacao\GamificacaoHook;
 use Exception;
-use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Throwable;
 
@@ -22,32 +22,36 @@ class ComprovanteAciService
      */
     public const PORCENTAGEM_SINODAL = 0.25;
     
-    public static function store(Request $request) : ComprovanteACI
+    /**
+     * @param array{ano: int|string, arquivo: UploadedFile} $dados Dados já validados (StoreComprovanteAciRequest)
+     */
+    public static function store(array $dados) : ComprovanteACI
     {
         try {
             $comprovante = ComprovanteACI::updateOrCreate([
                 'sinodal_id' => auth()->user()->sinodal_id,
-                'ano' => $request->ano
+                'ano' => $dados['ano']
             ], [
                 'sinodal_id' => auth()->user()->sinodal_id,
-                'ano' => $request->ano,
+                'ano' => $dados['ano'],
                 'status' => false
             ]);
 
-            if (!is_null($comprovante->path)) {
-                $real_path = __DIR__ . '/../../storage/app/public';
-                $complete_path = str_replace('/storage', $real_path ,$comprovante->path);
-                unlink($complete_path);
-            }
+            $pathAnterior = $comprovante->path;
 
-            if ($request->hasFile('arquivo')) {
-                $request->validate([
-                    'arquivo' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:10240'],
-                ]);
-                $path = $request->file('arquivo')->store('public/comprovante_aci');
+            if (($dados['arquivo'] ?? null) instanceof UploadedFile) {
+                $path = $dados['arquivo']->store('public/comprovante_aci');
                 $comprovante->update([
                     'path' => '/' . str_replace('public', 'storage', $path)
                 ]);
+
+                if (!is_null($pathAnterior)) {
+                    $real_path = __DIR__ . '/../../storage/app/public';
+                    $complete_path = str_replace('/storage', $real_path, $pathAnterior);
+                    if (is_file($complete_path)) {
+                        @unlink($complete_path);
+                    }
+                }
             }
 
             GamificacaoHook::aposAci((string) $comprovante->sinodal_id);
