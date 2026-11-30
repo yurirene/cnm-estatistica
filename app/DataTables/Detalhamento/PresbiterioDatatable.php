@@ -50,10 +50,11 @@ class PresbiterioDatatable extends DataTable
                 return FormHelper::statusFormatado($sql->status, 'Organizada', 'Não Organizada');
             })
             ->editColumn('nro_igrejas', function ($sql) {
-                return $sql->locais->count();
+                return $sql->locais_count ?? $sql->locais->count();
             })
             ->editColumn('nro_umps', function ($sql) {
-                return $sql->locais()->where('status', true)->count();
+                return $sql->locais_ativas_count
+                    ?? $sql->locais->where('status', true)->count();
             })
             ->editColumn('relatorio', function ($sql) {
                 return FormHelper::statusFormatado(
@@ -75,6 +76,13 @@ class PresbiterioDatatable extends DataTable
     {
         $filtro = json_decode(request()->get('filtro'), true);
         return $model->newQuery()
+            ->with(['estado', 'relatorios', 'locais'])
+            ->withCount([
+                'locais',
+                'locais as locais_ativas_count' => function ($sql) {
+                    $sql->where('status', true);
+                },
+            ])
             ->when($this->verificarUsuariosDiretoria(), function ($sql) {
                 return $sql->daMinhaRegiao();
             })
