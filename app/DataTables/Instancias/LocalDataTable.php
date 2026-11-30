@@ -62,12 +62,10 @@ class LocalDataTable extends DataTable
                 return $sql->estado->nome;
             })
             ->addColumn('estatistica', function ($sql) {
-
-                $relatorio = $sql->relatorios()->orderBy('created_at', 'desc')->get()->first();
+                $relatorio = $sql->relatorios->sortByDesc('created_at')->first();
                 if (!$relatorio) {
                     return 'Sem Relatório';
                 }
-
 
                 return $relatorio->ano_referencia;
             })
@@ -91,10 +89,13 @@ class LocalDataTable extends DataTable
      */
     public function query(Local $model)
     {
+        $with = ['diretoria', 'federacao', 'regiao', 'estado', 'sinodal', 'relatorios'];
+
         if (Auth::user()->admin == true) {
-            return $model->newQuery();
+            return $model->newQuery()->with($with);
         }
         return $model->newQuery()
+            ->with($with)
             ->when($this->isTransferencias && $this->isDiretoria, function ($query) {
                 return $query->where('regiao_id', auth()->user()->regiao_id);
             })

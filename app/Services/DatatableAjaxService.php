@@ -4,8 +4,10 @@ namespace App\Services;
 
 use App\Models\Aviso;
 use App\Models\Federacao;
+use App\Models\FormularioFederacao;
+use App\Models\FormularioLocal;
+use App\Models\FormularioSinodal;
 use App\Models\Local;
-use App\Models\Parametro;
 use App\Models\Pesquisas\Pesquisa;
 use App\Models\ValorAciAno;
 use App\Models\Sinodal;
@@ -13,6 +15,7 @@ use App\Services\Estatistica\EstatisticaService;
 use App\Services\Instancias\DashboardExecutivoService;
 use App\Services\Instancias\DiretoriaService;
 use App\Services\Instancias\PresidenciaService;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 
 class DatatableAjaxService
@@ -209,89 +212,28 @@ class DatatableAjaxService
             if ($instancia == 'Sinodal') {
                 $queryBase->with(['diretoria', 'regiao']);
             }
-            $formulariosEntregues = $queryBase
-                ->get()
-                ->map(function ($item) use ($instancia, $anoReferencia){
+
+            $itens = $queryBase->get();
+
+            if ($instancia == 'Sinodal') {
+                $formulariosEntregues = self::mapSinodaisFormulariosEntregues($itens, $anoReferencia);
+            } else {
+                $formulariosEntregues = $itens->map(function ($item) use ($instancia, $anoReferencia) {
                     $relatorioDoAno = $item->relatorios()
                         ->where('ano_referencia', $anoReferencia)
                         ->when($instancia != 'Local', function ($sql) {
                             return $sql->where('status', EstatisticaService::FORMULARIO_ENTREGUE);
                         })
                         ->get();
-                    $retorno = [
+
+                    return [
                         'id' => $item->id,
                         'nome' => $item->nome,
                         'entregue' => $relatorioDoAno->count(),
                         'impacto' => $relatorioDoAno->count() ? '' : 'Estatística em risco',
                     ];
-
-                    if ($instancia == 'Sinodal') {
-                        $totalSocios = 0;
-                        $totalRelatoriosFederacoes = 0;
-                        $totalRelatoriosLocais = 0;
-                        $totalLocais = 0;
-                        $totalFederacoes = +$item->federacoes()
-                            ->where('status', true)
-                            ->get()
-                            ->each(function ($federacao) use ($anoReferencia, &$totalSocios, &$totalRelatoriosFederacoes, &$totalRelatoriosLocais, &$totalLocais) {
-                                $relatorio = $federacao->relatorios()
-                                    ->where('ano_referencia', $anoReferencia)
-                                    ->where('status', EstatisticaService::FORMULARIO_ENTREGUE)
-                                    ->first();
-                                if (!empty($relatorio)) {
-                                    $totalSocios += intval($relatorio->perfil['ativos']);
-                                    $totalRelatoriosFederacoes++;
-                                }
-                                $totalLocais += $federacao->locais()
-                                    ->where('status', true)
-                                    ->get()
-                                    ->each(function ($local) use ($anoReferencia, &$totalRelatoriosLocais) {
-                                        $relatorioLocal = $local->relatorios()->where('ano_referencia', $anoReferencia)->first();
-                                        
-                                        if (!empty($relatorioLocal)) {
-                                            $totalRelatoriosLocais++;
-                                        }
-                                    })->count();
-                            })->count();
-                        $valorACI = ValorAciAno::valorPara((int) $anoReferencia);
-                        $valorMinimoACI = floatval(Parametro::where('nome', 'min_aci')->first()->valor)/100;
-                        $total = $totalSocios * $valorACI * ComprovanteAciService::PORCENTAGEM_SINODAL * $valorMinimoACI;
-                        $retorno['aci_necessaria'] = "R$" . number_format($total, 2, ',', '.');
-                        $retorno['aci_repassada'] = "R$" . ($relatorioDoAno->isNotEmpty() ? $relatorioDoAno->first()->aci['valor_repassado'] : 0);
-                        $retorno['federacoes'] = "{$totalRelatoriosFederacoes}/{$totalFederacoes}"; 
-                        $retorno['locais'] = "{$totalRelatoriosLocais}/{$totalLocais}";
-                        $retorno['zero_resposta'] = $totalLocais > 0 && $totalRelatoriosLocais === 0;
-
-                        if ($relatorioDoAno->count() && $totalFederacoes === $totalRelatoriosFederacoes && $totalLocais > 0 && $totalRelatoriosLocais === $totalLocais) {
-                            $retorno['status'] = 'completo';
-                        } elseif ($relatorioDoAno->count() || $totalRelatoriosFederacoes > 0 || $totalRelatoriosLocais > 0) {
-                            $retorno['status'] = 'parcial';
-                        } else {
-                            $retorno['status'] = 'pendente';
-                        }
-
-                        $semRepasse = DashboardExecutivoService::parseValorAci(
-                            $relatorioDoAno->isNotEmpty() ? ($relatorioDoAno->first()->aci['valor_repassado'] ?? 0) : 0
-                        ) <= 0;
-                        $semLider = empty(optional($item->diretoria)->presidente)
-                            && empty(optional($item->diretoria)->secretario_executivo);
-
-                        $retorno['whatsapp'] = $retorno['status'] === 'completo'
-                            ? null
-                            : DashboardExecutivoService::whatsappSinodal($item, $anoReferencia, [
-                                'zero_resposta' => $retorno['zero_resposta'],
-                                'sem_repasse' => $semRepasse,
-                                'sem_lider' => $semLider,
-                            ]);
-                        
-                        if (Gate::check(['presidente'])) {
-                            $retorno['progresso'] = PresidenciaService::porcentagem($totalLocais, $totalRelatoriosLocais);
-                            $retorno['regiao'] = $item->regiao->nome ?? '-';
-                        }
-                    }
-
-                    return $retorno;
                 });
+            }
 
             return datatables()::of($formulariosEntregues)->make();
         } catch (\Throwable $th) {
@@ -302,6 +244,144 @@ class DatatableAjaxService
             ]);
         }
    }
+
+    /**
+     * Monta linhas do DataTable de sinodais com prefetch (evita N+1 S×F×L).
+     *
+     * @param  Collection<int, Sinodal>  $sinodais
+     */
+    private static function mapSinodaisFormulariosEntregues(Collection $sinodais, int $anoReferencia): Collection
+    {
+        if ($sinodais->isEmpty()) {
+            return collect();
+        }
+
+        $sinodalIds = $sinodais->pluck('id');
+
+        $relatoriosSinodal = FormularioSinodal::query()
+            ->whereIn('sinodal_id', $sinodalIds)
+            ->where('ano_referencia', $anoReferencia)
+            ->where('status', EstatisticaService::FORMULARIO_ENTREGUE)
+            ->get()
+            ->groupBy('sinodal_id');
+
+        $federacoes = Federacao::query()
+            ->whereIn('sinodal_id', $sinodalIds)
+            ->where('status', true)
+            ->get(['id', 'sinodal_id'])
+            ->groupBy('sinodal_id');
+
+        $federacaoIds = $federacoes->flatten(1)->pluck('id');
+
+        $relatoriosFederacao = $federacaoIds->isEmpty()
+            ? collect()
+            : FormularioFederacao::query()
+                ->whereIn('federacao_id', $federacaoIds)
+                ->where('ano_referencia', $anoReferencia)
+                ->where('status', EstatisticaService::FORMULARIO_ENTREGUE)
+                ->get()
+                ->keyBy('federacao_id');
+
+        $locais = $federacaoIds->isEmpty()
+            ? collect()
+            : Local::query()
+                ->whereIn('federacao_id', $federacaoIds)
+                ->where('status', true)
+                ->get(['id', 'federacao_id'])
+                ->groupBy('federacao_id');
+
+        $localIds = $locais->flatten(1)->pluck('id');
+
+        $locaisComRelatorio = $localIds->isEmpty()
+            ? collect()
+            : FormularioLocal::query()
+                ->whereIn('local_id', $localIds)
+                ->where('ano_referencia', $anoReferencia)
+                ->pluck('local_id')
+                ->unique()
+                ->flip();
+
+        $valorACI = ValorAciAno::valorPara($anoReferencia);
+        $valorMinimoACI = floatval(EstatisticaService::getParametroValor('min_aci')) / 100;
+
+        return $sinodais->map(function (Sinodal $item) use (
+            $anoReferencia,
+            $relatoriosSinodal,
+            $federacoes,
+            $relatoriosFederacao,
+            $locais,
+            $locaisComRelatorio,
+            $valorACI,
+            $valorMinimoACI
+        ) {
+            $relatorioDoAno = $relatoriosSinodal->get($item->id, collect());
+            $retorno = [
+                'id' => $item->id,
+                'nome' => $item->nome,
+                'entregue' => $relatorioDoAno->count(),
+                'impacto' => $relatorioDoAno->count() ? '' : 'Estatística em risco',
+            ];
+
+            $fedsSinodal = $federacoes->get($item->id, collect());
+            $totalFederacoes = $fedsSinodal->count();
+            $totalSocios = 0;
+            $totalRelatoriosFederacoes = 0;
+            $totalLocais = 0;
+            $totalRelatoriosLocais = 0;
+
+            foreach ($fedsSinodal as $federacao) {
+                $relatorio = $relatoriosFederacao->get($federacao->id);
+                if (!empty($relatorio)) {
+                    $totalSocios += intval($relatorio->perfil['ativos'] ?? 0);
+                    $totalRelatoriosFederacoes++;
+                }
+
+                $locaisFed = $locais->get($federacao->id, collect());
+                $totalLocais += $locaisFed->count();
+                foreach ($locaisFed as $local) {
+                    if ($locaisComRelatorio->has($local->id)) {
+                        $totalRelatoriosLocais++;
+                    }
+                }
+            }
+
+            $total = $totalSocios * $valorACI * ComprovanteAciService::PORCENTAGEM_SINODAL * $valorMinimoACI;
+            $retorno['aci_necessaria'] = 'R$' . number_format($total, 2, ',', '.');
+            $retorno['aci_repassada'] = 'R$' . ($relatorioDoAno->isNotEmpty() ? $relatorioDoAno->first()->aci['valor_repassado'] : 0);
+            $retorno['federacoes'] = "{$totalRelatoriosFederacoes}/{$totalFederacoes}";
+            $retorno['locais'] = "{$totalRelatoriosLocais}/{$totalLocais}";
+            $retorno['zero_resposta'] = $totalLocais > 0 && $totalRelatoriosLocais === 0;
+
+            if ($relatorioDoAno->count() && $totalFederacoes === $totalRelatoriosFederacoes && $totalLocais > 0 && $totalRelatoriosLocais === $totalLocais) {
+                $retorno['status'] = 'completo';
+            } elseif ($relatorioDoAno->count() || $totalRelatoriosFederacoes > 0 || $totalRelatoriosLocais > 0) {
+                $retorno['status'] = 'parcial';
+            } else {
+                $retorno['status'] = 'pendente';
+            }
+
+            $semRepasse = DashboardExecutivoService::parseValorAci(
+                $relatorioDoAno->isNotEmpty() ? ($relatorioDoAno->first()->aci['valor_repassado'] ?? 0) : 0
+            ) <= 0;
+            $semLider = empty(optional($item->diretoria)->presidente)
+                && empty(optional($item->diretoria)->secretario_executivo);
+
+            $retorno['whatsapp'] = $retorno['status'] === 'completo'
+                ? null
+                : DashboardExecutivoService::whatsappSinodal($item, $anoReferencia, [
+                    'zero_resposta' => $retorno['zero_resposta'],
+                    'sem_repasse' => $semRepasse,
+                    'sem_lider' => $semLider,
+                ]);
+
+            if (Gate::check(['presidente'])) {
+                $retorno['progresso'] = PresidenciaService::porcentagem($totalLocais, $totalRelatoriosLocais);
+                $retorno['regiao'] = $item->regiao->nome ?? '-';
+            }
+
+            return $retorno;
+        });
+    }
 
     private static function resolverAnoReferencia(): int
     {

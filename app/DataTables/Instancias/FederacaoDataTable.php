@@ -75,10 +75,13 @@ class FederacaoDataTable extends DataTable
      */
     public function query(Federacao $model)
     {
+        $with = ['sinodal', 'diretoria'];
+
         if (Auth::user()->admin == true) {
-            return $model->newQuery();
+            return $model->newQuery()->with($with);
         }
         return $model->newQuery()
+            ->with($with)
             ->when($this->isTransferencias, function ($query) {
                 return $query->where('regiao_id', auth()->user()->regiao_id);
             }, function ($query) {

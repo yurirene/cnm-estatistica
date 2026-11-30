@@ -97,7 +97,9 @@ class PesquisaDataTable extends DataTable
      */
     public function query(Pesquisa $model)
     {
-        return $model->newQuery()->when(in_array(Auth::user()->role->name, User::ROLES_SECRETARIOS), function($sql) {
+        return $model->newQuery()
+            ->with(['usuarios', 'respostas'])
+            ->when(in_array(Auth::user()->role->name, User::ROLES_SECRETARIOS), function($sql) {
             return $sql->whereHas('usuarios', function($q) {
                 return $q->where('users.id', Auth::id());
             });

@@ -47,7 +47,7 @@ class UserDataTable extends DataTable
      */
     public function query(User $model)
     {
-        return $model->newQuery()->query();
+        return $model->newQuery()->query()->with('role');
     }
 
     /**

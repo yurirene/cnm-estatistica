@@ -105,6 +105,7 @@ class ComprovanteAciDataTable extends DataTable
     {
         $filtro = json_decode(request()->get('filtro'), true);
         return $model->newQuery()->meusComprovantes()
+            ->with('sinodal')
             ->when(!empty($filtro['ano_referencia']), function($sql) use ($filtro) {
                 $sql->where('ano', $filtro['ano_referencia']);
             })

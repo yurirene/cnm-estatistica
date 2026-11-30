@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Models\ComprovanteACI;
 use App\Models\Federacao;
 use App\Models\FormularioFederacao;
-use App\Models\Parametro;
 use App\Models\ValorAciAno;
 use App\Services\Estatistica\EstatisticaService;
 use App\Services\Gamificacao\GamificacaoHook;
@@ -120,7 +119,7 @@ class ComprovanteAciService
             $ano ??= (int) EstatisticaService::getAnoReferencia();
             $totalSocios = self::totalSociosAtivosFederacoesAtivas($id, $ano);
             $paramValorAci = ValorAciAno::valorPara($ano);
-            $valorMinimoACI = floatval(Parametro::where('nome', 'min_aci')->first()->valor)/100;
+            $valorMinimoACI = floatval(EstatisticaService::getParametroValor('min_aci')) / 100;
             $aciNecessaria = $totalSocios * $paramValorAci * self::PORCENTAGEM_SINODAL * $valorMinimoACI;
             
             return [

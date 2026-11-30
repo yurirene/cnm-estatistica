@@ -75,6 +75,7 @@ class IgrejasDatatable extends DataTable
     {
         $filtro = json_decode(request()->get('filtro'), true);
         return $model->newQuery()
+            ->with(['estado', 'federacao', 'sinodal', 'relatorios'])
             ->when($this->verificarUsuariosDiretoria(), function ($sql) {
                 return $sql->daMinhaRegiao();
             })

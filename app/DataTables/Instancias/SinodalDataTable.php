@@ -59,6 +59,7 @@ class SinodalDataTable extends DataTable
     public function query(Sinodal $model)
     {
         return $model->newQuery()->query()
+            ->with('diretoria')
             ->when(request()->filled('organizadas'), function ($sql) {
                 return $sql->where('status', true);
             });

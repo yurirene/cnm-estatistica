@@ -85,6 +85,7 @@ class ResolucoesDataTable extends DataTable
         $prioridades = array_map(fn ($item) => $item->value, ResolucaoPrioridade::cases());
 
         return ResolucaoService::queryParaUsuario()
+            ->with('responsavel')
             ->when(
                 request()->filled('origem') && in_array(request('origem'), $origens, true),
                 fn ($query) => $query->where('origem', request('origem'))

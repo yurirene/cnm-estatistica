@@ -106,6 +106,7 @@ class DelegadosDataTable extends DataTable
     public function query(DelegadoComissaoExecutiva $model)
     {
         return $model->newQuery()
+            ->with(['sinodal.regiao', 'documentosAutomaticos'])
             ->where('reuniao_id', $this->reuniao);
     }
 
