@@ -26,7 +26,7 @@ class PesquisaController extends Controller
         return view('dashboard.pesquisas.form', [
             'instancias' => Pesquisa::INSTANCIAS,
             'secretarios' => User::whereHas('role', function($sql) {
-                return $sql->whereIn('name', ['secretaria_eventos', 'secreatria_produtos', 'secretaria_evangelismo', 'secretaria_responsabilidade']);
+                return $sql->whereIn('name', ['secretaria_eventos', 'secretaria_evangelismo', 'secretaria_responsabilidade']);
             })->get()->pluck('name', 'id')
         ]);
     }
@@ -59,7 +59,7 @@ class PesquisaController extends Controller
             'instancias' => Pesquisa::INSTANCIAS,
             'pesquisa' => $pesquisa,
             'secretarios' => User::whereHas('roles', function($sql) {
-                return $sql->whereIn('name', ['secretaria_eventos', 'secreatria_produtos', 'secretaria_evangelismo', 'secretaria_responsabilidade']);
+                return $sql->whereIn('name', ['secretaria_eventos', 'secretaria_evangelismo', 'secretaria_responsabilidade']);
             })->get()->pluck('name', 'id')
         ]);
     }
@@ -193,7 +193,20 @@ class PesquisaController extends Controller
     public function exportExcel(Pesquisa $pesquisa)
     {
         try {
-            return Excel::download(new PesquisaExport($pesquisa), 'pesquisa_' . $pesquisa->nome . '.xlsx');
+            $nome = 'pesquisa_' . $pesquisa->nome . '.xlsx';
+            $token = \App\Services\Exports\AsyncExportService::reserve((int) auth()->id(), $nome);
+            \App\Jobs\GerarPesquisaExcelJob::dispatch($pesquisa->id, $token);
+
+            if (config('queue.default') === 'sync') {
+                return redirect()->route('dashboard.exports.download', $token);
+            }
+
+            return redirect()->back()->with([
+                'mensagem' => [
+                    'status' => true,
+                    'texto' => 'Exportação enfileirada. Baixe em: ' . route('dashboard.exports.download', $token),
+                ],
+            ]);
         } catch (Throwable $th) {
             return redirect()->back()->with([
                 'mensagem' => [

@@ -42,4 +42,27 @@ class DeleteVerbsTest extends TestCase
         $this->delete('/dashboard/umps-locais/' . $bundle['local']->id . '/delete')
             ->assertRedirect();
     }
+
+    public function test_get_destructive_leftovers_are_gone(): void
+    {
+        $user = $this->createUserWithRole('admin-test');
+
+        $paths = [
+            '/dashboard/pesquisas/1/limpar-respostas',
+            '/dashboard/adote-missionario/remover-vinculos',
+            '/dashboard/apps/sites/sin-1/remover-galeria/1',
+            '/dashboard/apps/sites/sin-1/remover-secretaria/x/y',
+            '/dashboard/apps/sites/evt-1/limpar-config',
+            '/dashboard/apps/sites/evt-1/remover-inscrito/1',
+            '/dashboard/apps/sites/evt-1/limpar-lista',
+            '/dashboard/ce/remover-documentos/1',
+        ];
+
+        foreach ($paths as $path) {
+            $this->actingAs($user)
+                ->withoutMiddleware([\App\Http\Middleware\AuthSistema::class])
+                ->get($path)
+                ->assertStatus(405);
+        }
+    }
 }

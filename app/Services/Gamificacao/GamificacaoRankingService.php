@@ -6,6 +6,7 @@ use App\Models\Gamificacao\Placar;
 use App\Services\Gamificacao\Enums\Liga;
 use App\Services\Gamificacao\Enums\NaturezaInstancia;
 use App\Services\Gamificacao\Guards\EscritorPlacar;
+use Illuminate\Support\Facades\DB;
 
 class GamificacaoRankingService
 {
@@ -28,17 +29,37 @@ class GamificacaoRankingService
                 ->orderByDesc('percentual_evangelismo')
                 ->orderByDesc('socios_ativos')
                 ->orderBy('id')
-                ->get();
+                ->get(['id']);
 
             $total = $placares->count();
+            if ($total === 0) {
+                return;
+            }
+
+            $caseParts = [];
+            $bindings = [];
+            $ids = [];
             $posicao = 1;
             foreach ($placares as $placar) {
-                $placar->forceFill([
-                    'posicao_liga' => $posicao,
-                    'total_na_liga' => $total,
-                ])->save();
+                $caseParts[] = 'WHEN ? THEN ?';
+                $bindings[] = $placar->id;
+                $bindings[] = $posicao;
+                $ids[] = $placar->id;
                 $posicao++;
             }
+
+            $placeholders = implode(',', array_fill(0, count($ids), '?'));
+            $bindings[] = $total;
+            $bindings[] = now()->toDateTimeString();
+            foreach ($ids as $id) {
+                $bindings[] = $id;
+            }
+
+            DB::update(
+                'UPDATE gamificacao_placares SET posicao_liga = CASE id ' . implode(' ', $caseParts)
+                    . " END, total_na_liga = ?, updated_at = ? WHERE id IN ({$placeholders})",
+                $bindings
+            );
         });
     }
 }

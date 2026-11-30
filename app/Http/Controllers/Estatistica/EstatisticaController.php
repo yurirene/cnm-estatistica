@@ -93,7 +93,7 @@ class EstatisticaController extends Controller
             return redirect()->back()->with([
                 'mensagem' => [
                     'status' => true,
-                    'texto' => 'Todos os formulários foram atualizados com Sucesso!'
+                    'texto' => 'Atualização dos formulários enfileirada. O processamento continua em segundo plano.'
                 ]
             ]);
         } catch (\Throwable $th) {

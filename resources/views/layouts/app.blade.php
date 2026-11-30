@@ -456,7 +456,7 @@
                 buttons: [
                     ['<button><b>Sim</b></button>', function (instance, toast) {
                         instance.hide({ transitionOut: 'fadeOut' }, toast, 'button');
-                        window.location.href = rota;
+                        submitMethodForm(rota, 'DELETE');
                     }, true],
                     ['<button>Cancelar</button>', function (instance, toast) {
                         instance.hide({ transitionOut: 'fadeOut' }, toast, 'button');
@@ -485,6 +485,30 @@
 <script src="/js/form-render.min.js"></script>
 
 <script>
+    function submitMethodForm(url, httpMethod) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = url;
+        form.style.display = 'none';
+
+        const csrf = document.createElement('input');
+        csrf.type = 'hidden';
+        csrf.name = '_token';
+        csrf.value = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+        form.appendChild(csrf);
+
+        if (httpMethod && httpMethod.toUpperCase() !== 'POST') {
+            const method = document.createElement('input');
+            method.type = 'hidden';
+            method.name = '_method';
+            method.value = httpMethod.toUpperCase();
+            form.appendChild(method);
+        }
+
+        document.body.appendChild(form);
+        form.submit();
+    }
+
     function deleteRegistro(url) {
         Swal.fire({
             title: 'Tem certeza?',
@@ -497,30 +521,12 @@
             cancelButtonText: 'Cancelar'
         }).then((result) => {
             if (result.isConfirmed) {
-                const form = document.createElement('form');
-                form.method = 'POST';
-                form.action = url;
-                form.style.display = 'none';
-
-                const csrf = document.createElement('input');
-                csrf.type = 'hidden';
-                csrf.name = '_token';
-                csrf.value = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-                form.appendChild(csrf);
-
-                const method = document.createElement('input');
-                method.type = 'hidden';
-                method.name = '_method';
-                method.value = 'DELETE';
-                form.appendChild(method);
-
-                document.body.appendChild(form);
-                form.submit();
+                submitMethodForm(url, 'DELETE');
             }
         })
     }
 
-    function alertConfirmar(url, texto = 'Você confirma a ação?') {
+    function alertConfirmar(url, texto = 'Você confirma a ação?', method = 'GET') {
         Swal.fire({
             title: 'Tem certeza?',
             text: texto,
@@ -532,7 +538,11 @@
             cancelButtonText: 'Cancelar'
         }).then((result) => {
             if (result.isConfirmed) {
-                window.location.href = url;
+                if (!method || method.toUpperCase() === 'GET') {
+                    window.location.href = url;
+                    return;
+                }
+                submitMethodForm(url, method);
             }
         })
     }

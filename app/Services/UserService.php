@@ -60,13 +60,14 @@ class UserService
         try {
             $senhaTemporaria = self::gerarSenhaTemporaria();
 
-            $usuario = User::create([
+            $usuario = new User([
                 'name' => $request->name,
                 'email' => $request->email,
                 'password' => Hash::make($senhaTemporaria),
-                'role_id' => $request->role_id,
                 'must_change_password' => true,
             ]);
+            $usuario->role_id = $request->role_id;
+            $usuario->save();
             $usuario->temporary_plain_password = $senhaTemporaria;
 
             $data = [];
@@ -77,11 +78,14 @@ class UserService
 
             if ($request->filled('campo')) {
                 $campo = $request->campo;
+                if (! in_array($campo, ['sinodal_id', 'federacao_id', 'local_id'], true)) {
+                    throw new Exception('Campo de vínculo inválido');
+                }
                 $data[$campo] = $request->$campo;
             }
 
             if (!empty($data)) {
-                $usuario->update($data);
+                $usuario->forceFill($data)->save();
             }
 
             DB::commit();
@@ -110,16 +114,20 @@ class UserService
                 $data['regiao_id'] = $request->regiao_id;
             }
 
-            if ($request->filled('role_id')) {
-                $data['role_id'] = $request->role_id;
-            }
-
             if ($request->filled('campo')) {
                 $campo = $request->campo;
+                if (! in_array($campo, ['sinodal_id', 'federacao_id', 'local_id'], true)) {
+                    throw new Exception('Campo de vínculo inválido');
+                }
                 $data[$campo] = $request->$campo;
             }
 
-            $usuario->update($data);
+            $usuario->forceFill($data)->save();
+
+            if ($request->filled('role_id') && Gate::allows('isAdmin')) {
+                $usuario->role_id = $request->role_id;
+                $usuario->save();
+            }
 
             if (Gate::allows('isAdmin')) {
                 $usuario = $usuario->fresh();

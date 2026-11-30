@@ -9,6 +9,7 @@ use App\Models\FormularioSinodal;
 use App\Models\Parametro;
 use App\Models\ValorAciAno;
 use App\Services\ComprovanteAciService;
+use App\Jobs\AtualizarEstatisticaGeralJob;
 use App\Services\Estatistica\EstatisticaService;
 use App\Services\Gamificacao\GamificacaoHook;
 use App\Services\EstatisticaInteligente\EstatisticaInteligenteHook;
@@ -89,7 +90,7 @@ class FormularioSinodalService
                 self::registrarEnvio($formulario);
             }
 
-            EstatisticaService::atualizarRelatorioGeral();
+            AtualizarEstatisticaGeralJob::dispatch();
             GamificacaoHook::aposFormularioSinodal($request->sinodal_id);
             EstatisticaInteligenteHook::aposFormularioSinodal($request->sinodal_id);
         } catch (\Throwable $th) {

@@ -67,52 +67,31 @@ class ComissaoExecutivaController extends Controller
         ]);
     }
 
-    public function downloadDocumentos(Reuniao $reuniao): BinaryFileResponse|RedirectResponse
+    public function downloadDocumentos(Reuniao $reuniao): RedirectResponse
     {
-        try {
-            $zip = ComissaoExecutivaService::gerarZipDocumentos($reuniao);
-
-            return response()->download($zip['path'], $zip['downloadName'], [
-                'Content-Type' => 'application/zip',
-            ])->deleteFileAfterSend(true);
-        } catch (\Throwable $th) {
-            LogErroService::registrar([
-                'message' => $th->getMessage(),
-                'line' => $th->getLine(),
-                'file' => $th->getFile()
-            ]);
-
-            return redirect()->back()->with([
-                'mensagem' => [
-                    'status' => false,
-                    'texto' => $th->getMessage() ?: 'Erro ao baixar os documentos.'
-                ]
-            ]);
-        }
+        return $this->enfileirarZipCe($reuniao, 'documentos', 'documentos-ce.zip');
     }
 
-    public function downloadCredenciais(Reuniao $reuniao): BinaryFileResponse|RedirectResponse
+    public function downloadCredenciais(Reuniao $reuniao): RedirectResponse
     {
-        try {
-            $zip = ComissaoExecutivaService::gerarZipCredenciais($reuniao);
+        return $this->enfileirarZipCe($reuniao, 'credenciais', 'credenciais-ce.zip');
+    }
 
-            return response()->download($zip['path'], $zip['downloadName'], [
-                'Content-Type' => 'application/zip',
-            ])->deleteFileAfterSend(true);
-        } catch (\Throwable $th) {
-            LogErroService::registrar([
-                'message' => $th->getMessage(),
-                'line' => $th->getLine(),
-                'file' => $th->getFile()
-            ]);
+    private function enfileirarZipCe(Reuniao $reuniao, string $tipo, string $nome): RedirectResponse
+    {
+        $token = \App\Services\Exports\AsyncExportService::reserve((int) auth()->id(), $nome);
+        \App\Jobs\GerarZipCeJob::dispatch($reuniao->id, $tipo, $token);
 
-            return redirect()->back()->with([
-                'mensagem' => [
-                    'status' => false,
-                    'texto' => $th->getMessage() ?: 'Erro ao baixar as credenciais.'
-                ]
-            ]);
+        if (config('queue.default') === 'sync') {
+            return redirect()->route('dashboard.exports.download', $token);
         }
+
+        return redirect()->back()->with([
+            'mensagem' => [
+                'status' => true,
+                'texto' => 'Exportação enfileirada. Baixe em: ' . route('dashboard.exports.download', $token),
+            ],
+        ]);
     }
 
 

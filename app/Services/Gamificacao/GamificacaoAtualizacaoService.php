@@ -186,7 +186,7 @@ class GamificacaoAtualizacaoService
         $resultado = $this->calcular($contexto);
 
         return EscritorPlacar::executar(function () use ($contexto, $resultado, $origem, $forcar, $reabrir) {
-            return DB::transaction(function () use ($contexto, $resultado, $origem, $forcar, $reabrir) {
+            $placar = DB::transaction(function () use ($contexto, $resultado, $origem, $forcar, $reabrir) {
                 $placar = $this->encontrarOuCriar($contexto);
                 $this->guard->assertAnoAberto($placar, $forcar, $reabrir);
 
@@ -224,7 +224,6 @@ class GamificacaoAtualizacaoService
                 $this->sincronizarPilares($placar, $resultado->pilares());
                 $this->sincronizarSelos($contexto, $resultado);
                 $this->auditar($placar, $antes, $origem);
-                $this->ranking->recalcular($contexto->natureza, $resultado->liga, $contexto->ciclo, $contexto->ano);
 
                 if ($fechandoAgora || ($reabrir && $fechadoEm !== null)) {
                     if ($reabrir || ! $this->jurisdicao->temSnapshot($contexto->ano)) {
@@ -234,6 +233,11 @@ class GamificacaoAtualizacaoService
 
                 return $placar->refresh();
             });
+
+            // Ranking fora da TX do placar para evitar O(N²) em recalcularTodos.
+            $this->ranking->recalcular($contexto->natureza, $resultado->liga, $contexto->ciclo, $contexto->ano);
+
+            return $placar;
         });
     }
 

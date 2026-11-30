@@ -4,7 +4,6 @@ namespace App\Services\Gamificacao;
 
 use App\Helpers\FormHelper;
 use App\Models\ComissaoExecutiva\DelegadoComissaoExecutiva;
-use App\Models\ComissaoExecutiva\Reuniao;
 use App\Models\ComprovanteACI;
 use App\Models\FormularioFederacao;
 use App\Models\FormularioLocal;
@@ -59,26 +58,19 @@ class MontadorContexto
             ->first();
         $aci = $this->extrairAci($formularioSinodal?->aci, 'valor_repassado');
         $previsto = $this->valorPrevistoAci($sociosAtivos, true, $ano);
-        $comprovante = ComprovanteACI::where('sinodal_id', $sinodalId)
+
+        $comprovantes = ComprovanteACI::where('sinodal_id', $sinodalId)
             ->where('ano', $ano)
-            ->exists();
-        $metaAtingida = ComprovanteACI::where('sinodal_id', $sinodalId)
-            ->where('ano', $ano)
-            ->where('status', ComprovanteACI::STATUS_META_ATINGIDA)
-            ->exists();
+            ->get(['status']);
+        $comprovante = $comprovantes->isNotEmpty();
+        $metaAtingida = $comprovantes->contains(
+            fn (ComprovanteACI $c) => $c->status === ComprovanteACI::STATUS_META_ATINGIDA
+        );
 
         $ceConfirmada = DelegadoComissaoExecutiva::where('sinodal_id', $sinodalId)
             ->where('status', DelegadoComissaoExecutiva::STATUS_PRESENTE)
             ->whereHas('reuniao', fn ($q) => $q->where('ano', $ano))
             ->exists();
-
-        if (! $ceConfirmada) {
-            $reuniaoAberta = Reuniao::where('ano', $ano)->where('aberto', 1)->exists();
-            $ceConfirmada = $reuniaoAberta && DelegadoComissaoExecutiva::where('sinodal_id', $sinodalId)
-                ->where('status', DelegadoComissaoExecutiva::STATUS_PRESENTE)
-                ->whereHas('reuniao', fn ($q) => $q->where('ano', $ano))
-                ->exists();
-        }
 
         $conquistas = $this->conquistas(NaturezaInstancia::Sinodal, $sinodalId, null, $ano);
 
@@ -167,8 +159,9 @@ class MontadorContexto
      */
     private function sociosAtivosSinodal(int $ano, $locaisDoExercicio): int
     {
-        $federacaoIds = $locaisDoExercicio
-            ->map(fn (Local $local) => $this->jurisdicao->vinculoDoLocal($local, $ano)['federacao_id'])
+        $vinculos = $this->jurisdicao->vinculosDosLocais($locaisDoExercicio, $ano);
+        $federacaoIds = collect($vinculos)
+            ->pluck('federacao_id')
             ->filter()
             ->unique()
             ->values();

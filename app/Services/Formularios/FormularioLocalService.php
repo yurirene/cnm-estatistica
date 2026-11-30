@@ -8,6 +8,7 @@ use App\Models\FormularioLocal;
 use App\Models\Parametro;
 use App\Models\Sinodal;
 use App\Models\User;
+use App\Jobs\AtualizarEstatisticaGeralJob;
 use App\Services\Estatistica\EstatisticaService;
 use App\Services\Gamificacao\GamificacaoHook;
 use App\Services\EstatisticaInteligente\EstatisticaInteligenteHook;
@@ -76,9 +77,9 @@ class FormularioLocalService
                 ]
             );
             self::registrarEnvio($formulario);
-            EstatisticaService::atualizarRelatorioGeral();
             AtualizarAutomaticamenteFormulariosService::atualizarFederacao($formulario);
             DB::commit();
+            AtualizarEstatisticaGeralJob::dispatch();
             GamificacaoHook::aposFormularioLocal($request->local_id);
             EstatisticaInteligenteHook::aposFormularioLocal($request->local_id);
         } catch (\Throwable $th) {

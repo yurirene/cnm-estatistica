@@ -25,7 +25,7 @@
                                 <i class="fas fa-sync-alt"></i> Sincronizar APMT
                             </button>
                             <button type="button" class="btn btn-warning"
-                                onclick="alertConfirmar('{{ route('dashboard.adote-missionario.remover-vinculos') }}', 'Remover TODOS os vínculos de adoção? Esta ação libera todos os missionários novamente.')">
+                                onclick="alertConfirmar('{{ route('dashboard.adote-missionario.remover-vinculos') }}', 'Remover TODOS os vínculos de adoção? Esta ação libera todos os missionários novamente.', 'DELETE')">
                                 <i class="fas fa-unlink"></i> Remover todos os vínculos
                             </button>
                             <a href="{{ route('dashboard.adote-missionario.create') }}" class="btn btn-primary">
