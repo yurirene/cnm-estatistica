@@ -44,10 +44,10 @@ class UserRoleHierarchyTest extends TestCase
         $usuario = UserService::store(new Request([
             'name' => 'Federação Nova',
             'email' => 'fed-nova@example.test',
-            'role_id' => 4,
+            'role_id' => 8,
         ]));
 
-        $this->assertSame(4, (int) $usuario->role_id);
+        $this->assertSame(8, (int) $usuario->role_id);
     }
 
     public function test_store_http_rejeita_role_fora_da_hierarquia(): void
@@ -89,13 +89,14 @@ class UserRoleHierarchyTest extends TestCase
         DB::table('permission_role')->delete();
         DB::table('roles')->delete();
 
+        // IDs alinhados a UserService::HIERARQUIA (produção).
         $names = [
             1 => User::ROLE_ADMINISTRADOR,
-            2 => User::ROLE_SINODAL,
-            3 => User::ROLE_DIRETORIA,
-            4 => User::ROLE_FEDERACAO,
-            5 => User::ROLE_LOCAL,
-            6 => User::ROLE_TESOURARIA,
+            2 => User::ROLE_DIRETORIA,
+            3 => User::ROLE_SEC_EXECUTIVA,
+            8 => User::ROLE_FEDERACAO,
+            9 => User::ROLE_LOCAL,
+            10 => User::ROLE_PRESIDENTE,
         ];
 
         foreach ($names as $id => $name) {

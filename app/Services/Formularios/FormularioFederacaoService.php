@@ -235,7 +235,7 @@ class FormularioFederacaoService
                 'programacoes' => [
                     'social' => 0,
                     'oracao' => 0,
-                    'evangelistica' => 0,
+                    'evangelistico' => 0,
                     'espiritual' => 0,
                     'recreativo' => 0,
                 ],
@@ -405,10 +405,12 @@ class FormularioFederacaoService
                     ? intval($formulario->programacoes['oracao'])
                     : 0
                 );
-                $totalizador['programacoes']['evangelistica'] += (
-                    isset($formulario->programacoes['evangelistica'])
-                    ? intval($formulario->programacoes['evangelistica'])
-                    : 0
+                $totalizador['programacoes']['evangelistico'] += (
+                    isset($formulario->programacoes['evangelistico'])
+                    ? intval($formulario->programacoes['evangelistico'])
+                    : (isset($formulario->programacoes['evangelistica'])
+                        ? intval($formulario->programacoes['evangelistica'])
+                        : 0)
                 );
                 $totalizador['programacoes']['espiritual'] += (
                     isset($formulario->programacoes['espiritual'])

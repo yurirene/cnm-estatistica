@@ -66,7 +66,7 @@ class LocalService
                 'outro_modelo' => $request->has('outro_modelo') ? true : false
             ]);
 
-            $usuario = UserService::usuarioVinculado($request, $local, 'local', 'locais');
+            $usuario = UserService::usuarioVinculado($request, $local, 'local', 'local_id');
             if ($request->has('resetar_senha')) {
                 UserService::resetarSenha($usuario);
             }
