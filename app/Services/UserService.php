@@ -18,9 +18,9 @@ class UserService
 
     public const HIERARQUIA = [
         1 => [2, 3],
-        2 => [4],
-        4 => [5],
-        5 => [6]
+        2 => [8],
+        8 => [9],
+        9 => [10]
     ];
 
     public const INSTANCIAS = [
