@@ -305,14 +305,14 @@ class FormularioSinodalService
                 'programacoes_federacoes' => [
                     'social' => 0,
                     'oracao' => 0,
-                    'evangelistica' => 0,
+                    'evangelistico' => 0,
                     'espiritual' => 0,
                     'recreativo' => 0,
                 ],
                 'programacoes_locais' => [
                     'social' => 0,
                     'oracao' => 0,
-                    'evangelistica' => 0,
+                    'evangelistico' => 0,
                     'espiritual' => 0,
                     'recreativo' => 0,
                 ],
@@ -395,13 +395,17 @@ class FormularioSinodalService
 
         $totalizador['programacoes_federacoes']['social'] += (isset($formulario->programacoes['social']) ? intval($formulario->programacoes['social']) : 0);
         $totalizador['programacoes_federacoes']['oracao'] += (isset($formulario->programacoes['oracao']) ? intval($formulario->programacoes['oracao']) : 0);
-        $totalizador['programacoes_federacoes']['evangelistica'] += (isset($formulario->programacoes['evangelistica']) ? intval($formulario->programacoes['evangelistica']) : 0);
+        $totalizador['programacoes_federacoes']['evangelistico'] += (isset($formulario->programacoes['evangelistico'])
+            ? intval($formulario->programacoes['evangelistico'])
+            : (isset($formulario->programacoes['evangelistica']) ? intval($formulario->programacoes['evangelistica']) : 0));
         $totalizador['programacoes_federacoes']['espiritual'] += (isset($formulario->programacoes['espiritual']) ? intval($formulario->programacoes['espiritual']) : 0);
         $totalizador['programacoes_federacoes']['recreativo'] += (isset($formulario->programacoes['recreativo']) ? intval($formulario->programacoes['recreativo']) : 0);
 
         $totalizador['programacoes_locais']['social'] += (isset($formulario->programacoes_locais['social']) ? intval($formulario->programacoes_locais['social']) : 0);
         $totalizador['programacoes_locais']['oracao'] += (isset($formulario->programacoes_locais['oracao']) ? intval($formulario->programacoes_locais['oracao']) : 0);
-        $totalizador['programacoes_locais']['evangelistica'] += (isset($formulario->programacoes_locais['evangelistica']) ? intval($formulario->programacoes_locais['evangelistica']) : 0);
+        $totalizador['programacoes_locais']['evangelistico'] += (isset($formulario->programacoes_locais['evangelistico'])
+            ? intval($formulario->programacoes_locais['evangelistico'])
+            : (isset($formulario->programacoes_locais['evangelistica']) ? intval($formulario->programacoes_locais['evangelistica']) : 0));
         $totalizador['programacoes_locais']['espiritual'] += (isset($formulario->programacoes_locais['espiritual']) ? intval($formulario->programacoes_locais['espiritual']) : 0);
         $totalizador['programacoes_locais']['recreativo'] += (isset($formulario->programacoes_locais['recreativo']) ? intval($formulario->programacoes_locais['recreativo']) : 0);
         $totalizador['discipulado'] = CamposFormularioService::somarDiscipulado(

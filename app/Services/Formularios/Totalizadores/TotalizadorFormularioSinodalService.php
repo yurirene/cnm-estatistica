@@ -71,14 +71,14 @@ class TotalizadorFormularioSinodalService
                 'programacoes_federacao' => [
                     'social' => 0,
                     'oracao' => 0,
-                    'evangelistica' => 0,
+                    'evangelistico' => 0,
                     'espiritual' => 0,
                     'recreativo' => 0,
                 ],
                 'programacoes_locais' => [
                     'social' => 0,
                     'oracao' => 0,
-                    'evangelistica' => 0,
+                    'evangelistico' => 0,
                     'espiritual' => 0,
                     'recreativo' => 0,
                 ],
@@ -261,10 +261,12 @@ class TotalizadorFormularioSinodalService
                     ? intval($formulario->programacoes['oracao'])
                     : 0
                 );
-                $totalizador['programacoes_federacao']['evangelistica'] += (
-                    isset($formulario->programacoes['evangelistica'])
-                    ? intval($formulario->programacoes['evangelistica'])
-                    : 0
+                $totalizador['programacoes_federacao']['evangelistico'] += (
+                    isset($formulario->programacoes['evangelistico'])
+                    ? intval($formulario->programacoes['evangelistico'])
+                    : (isset($formulario->programacoes['evangelistica'])
+                        ? intval($formulario->programacoes['evangelistica'])
+                        : 0)
                 );
                 $totalizador['programacoes_federacao']['espiritual'] += (
                     isset($formulario->programacoes['espiritual'])
@@ -288,10 +290,12 @@ class TotalizadorFormularioSinodalService
                     ? intval($formulario->programacoes_locais['oracao'])
                     : 0
                 );
-                $totalizador['programacoes_locais']['evangelistica'] += (
-                    isset($formulario->programacoes_locais['evangelistica'])
-                    ? intval($formulario->programacoes_locais['evangelistica'])
-                    : 0
+                $totalizador['programacoes_locais']['evangelistico'] += (
+                    isset($formulario->programacoes_locais['evangelistico'])
+                    ? intval($formulario->programacoes_locais['evangelistico'])
+                    : (isset($formulario->programacoes_locais['evangelistica'])
+                        ? intval($formulario->programacoes_locais['evangelistica'])
+                        : 0)
                 );
                 $totalizador['programacoes_locais']['espiritual'] += (
                     isset($formulario->programacoes_locais['espiritual'])
