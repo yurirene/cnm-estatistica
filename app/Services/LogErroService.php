@@ -17,8 +17,7 @@ class LogErroService
             'message' => $th->getMessage(),
             'line' => $th->getLine(),
             'file' => $th->getFile(),
-            'tipo_erro' => get_class($th),
-            'trace' => $th->getTraceAsString(),
+            'tipo_erro' => get_class($th)
         ], $extra));
     }
 
@@ -32,6 +31,10 @@ class LogErroService
 
             if (! self::deveNotificarTelegram()) {
                 return;
+            }
+
+            if (isset($informacoes['trace'])) {
+                unset($informacoes['trace']);
             }
 
             self::sendTelegram($informacoes);

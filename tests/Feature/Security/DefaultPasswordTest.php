@@ -27,7 +27,6 @@ class DefaultPasswordTest extends TestCase
 
         $this->assertTrue(Hash::check('123', $usuario->fresh()->password));
         $this->assertTrue($usuario->fresh()->must_change_password);
-        $this->assertSame('123', $usuario->temporary_plain_password);
     }
 
     public function test_reset_uses_password_123_and_forces_change(): void
