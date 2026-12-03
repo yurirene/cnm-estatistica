@@ -112,7 +112,6 @@ class UserService
             ]);
             $usuario->role_id = $roleId;
             $usuario->save();
-            $usuario->temporary_plain_password = $senhaTemporaria;
 
             $data = [];
 
