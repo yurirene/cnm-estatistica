@@ -29,9 +29,10 @@
                     <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalNovaReuniao">
                         <i class="fas fa-plus"></i> Nova Reunião
                     </button>
-                    <a href="{{ route('dashboard.cn.executiva.sincronizar-inscritos') }}" class="btn btn-primary">
+                    <button type="button" class="btn btn-primary"
+                        onclick="alertConfirmar('{{ route('dashboard.cn.executiva.sincronizar-inscritos') }}', 'Sincronizar inscritos do congresso?', 'POST')">
                         <i class="fas fa-sync-alt"></i> Sincronizar Inscritos
-                    </a>
+                    </button>
                     <a href="{{ route('dashboard.cn.executiva.exportar-delegados-csv') }}" class="btn btn-outline-primary">
                         <i class="fas fa-file-csv"></i> Exportar CSV
                     </a>

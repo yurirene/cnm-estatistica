@@ -61,4 +61,46 @@ class DefaultPasswordTest extends TestCase
             ->get(route('dashboard.locais.index'))
             ->assertRedirect(route('dashboard.home'));
     }
+
+    public function test_ajax_with_must_change_password_returns_json_forbidden(): void
+    {
+        $usuario = $this->createUserWithRole(User::ROLE_LOCAL, [
+            'must_change_password' => true,
+        ], ['dashboard.datatables.formularios-entregues']);
+
+        $this->actingAs($usuario)
+            ->getJson(route('dashboard.datatables.formularios-entregues', 'Local'))
+            ->assertForbidden()
+            ->assertJson([
+                'forcar_troca_senha' => true,
+            ]);
+    }
+
+    public function test_sinodal_ajax_with_must_change_password_returns_json_forbidden(): void
+    {
+        $usuario = $this->createUserWithRole(User::ROLE_SINODAL, [
+            'must_change_password' => true,
+        ], ['dashboard.datatables.formularios-entregues']);
+
+        $this->actingAs($usuario)
+            ->getJson(route('dashboard.datatables.formularios-entregues', 'Federacao'))
+            ->assertForbidden()
+            ->assertJson([
+                'forcar_troca_senha' => true,
+            ]);
+    }
+
+    public function test_diretoria_ajax_with_must_change_password_returns_json_forbidden(): void
+    {
+        $usuario = $this->createUserWithRole(User::ROLE_DIRETORIA, [
+            'must_change_password' => true,
+        ], ['dashboard.datatables.formularios-entregues']);
+
+        $this->actingAs($usuario)
+            ->getJson(route('dashboard.datatables.formularios-entregues', 'Sinodal'))
+            ->assertForbidden()
+            ->assertJson([
+                'forcar_troca_senha' => true,
+            ]);
+    }
 }

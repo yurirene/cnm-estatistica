@@ -181,6 +181,10 @@ $(document).ready(function() {
     $('#evento_status').on('change', function() {
         $.ajax({
             url: '{{route("dashboard.apps.sites.status-evento", $evento->id)}}',
+            type: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
             success: (response) => {
                 iziToast.success({
                     message: 'Status alterado com sucesso!',

@@ -54,7 +54,10 @@
                         </div>
                         <div class="tab-pane fade {{ session()->get('aba') == 1 ? 'active show' : ''}}" id="ce-delegados" role="tabpanel" aria-labelledby="ce-delegados-tab">
                             <div class="mb-3">
-                                <a href="{{ route('dashboard.comissao-executiva.sincronizar-inscritos', $reuniao->id) }}" class="btn btn-primary">Sincronizar Inscritos</a>
+                                <button type="button" class="btn btn-primary"
+                                    onclick="alertConfirmar('{{ route('dashboard.comissao-executiva.sincronizar-inscritos', $reuniao->id) }}', 'Sincronizar inscritos desta reunião?', 'POST')">
+                                    Sincronizar Inscritos
+                                </button>
                             </div>
                             <div class="table-responsive">
                                 {!! $delegadosDataTable->table(['style'=>'width:100%']) !!}

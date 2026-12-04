@@ -41,11 +41,11 @@
                                             Editar
                                         </a>
                                         @if($item->recebimento_aberto)
-                                        <a href="{{ route('dashboard.auxilio-pmf.encerrar', $item->id) }}"
+                                        <button type="button"
                                            class="btn btn-sm btn-warning"
-                                           onclick="return confirm('Encerrar o recebimento de propostas deste edital?')">
+                                           onclick="alertConfirmar('{{ route('dashboard.auxilio-pmf.encerrar', $item->id) }}', 'Encerrar o recebimento de propostas deste edital?', 'POST')">
                                             Encerrar recebimento
-                                        </a>
+                                        </button>
                                         @endif
                                     </td>
                                 </tr>

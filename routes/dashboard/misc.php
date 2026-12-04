@@ -49,7 +49,7 @@ Route::group(['middleware' => ['auth', 'auth-sistema'], 'prefix' => 'dashboard',
             ->name('auxilio-pmf.edit');
         Route::put('/auxilio-pmf/{edital}', [AuxilioPmfController::class, 'update'])
             ->name('auxilio-pmf.update');
-        Route::get('/auxilio-pmf/{edital}/encerrar', [AuxilioPmfController::class, 'encerrar'])
+        Route::post('/auxilio-pmf/{edital}/encerrar', [AuxilioPmfController::class, 'encerrar'])
             ->name('auxilio-pmf.encerrar');
         Route::post('/auxilio-pmf/{edital}/proposta', [AuxilioPmfController::class, 'storeProposta'])
             ->name('auxilio-pmf.proposta.store');
@@ -59,9 +59,9 @@ Route::group(['middleware' => ['auth', 'auth-sistema'], 'prefix' => 'dashboard',
             ->name('auxilio-pmf.relatorio.store');
         Route::delete('/auxilio-pmf/proposta/{proposta}/relatorio', [AuxilioPmfController::class, 'destroyRelatorio'])
             ->name('auxilio-pmf.relatorio.destroy');
-        Route::get('/auxilio-pmf/proposta/{proposta}/aprovar', [AuxilioPmfController::class, 'aprovar'])
+        Route::post('/auxilio-pmf/proposta/{proposta}/aprovar', [AuxilioPmfController::class, 'aprovar'])
             ->name('auxilio-pmf.proposta.aprovar');
-        Route::get('/auxilio-pmf/proposta/{proposta}/rejeitar', [AuxilioPmfController::class, 'rejeitar'])
+        Route::post('/auxilio-pmf/proposta/{proposta}/rejeitar', [AuxilioPmfController::class, 'rejeitar'])
             ->name('auxilio-pmf.proposta.rejeitar');
     });
 });
@@ -81,13 +81,13 @@ Route::group(['middleware' => ['auth', 'auth-sistema'], 'prefix' => 'dashboard',
     Route::group(['modulo' => 'adote-missionario'], function () {
         Route::get('/adote-missionario/escolher', [AdoteMissionarioController::class, 'escolher'])
             ->name('adote-missionario.escolher');
-        Route::get('/adote-missionario/sincronizar-jmn', [AdoteMissionarioController::class, 'sincronizarJmn'])
+        Route::post('/adote-missionario/sincronizar-jmn', [AdoteMissionarioController::class, 'sincronizarJmn'])
             ->name('adote-missionario.sincronizar-jmn');
-        Route::get('/adote-missionario/sincronizar-apmt', [AdoteMissionarioController::class, 'sincronizarApmt'])
+        Route::post('/adote-missionario/sincronizar-apmt', [AdoteMissionarioController::class, 'sincronizarApmt'])
             ->name('adote-missionario.sincronizar-apmt');
         Route::delete('/adote-missionario/remover-vinculos', [AdoteMissionarioController::class, 'removerVinculos'])
             ->name('adote-missionario.remover-vinculos');
-        Route::get('/adote-missionario/{missionario}/adotar', [AdoteMissionarioController::class, 'adotar'])
+        Route::post('/adote-missionario/{missionario}/adotar', [AdoteMissionarioController::class, 'adotar'])
             ->name('adote-missionario.adotar');
         Route::post('/adote-missionario/{missionario}/desfazer', [AdoteMissionarioController::class, 'desfazer'])
             ->name('adote-missionario.desfazer');
@@ -150,7 +150,7 @@ Route::group([
             ->name('tarefas.update');
         Route::delete('/tarefas/{tarefa}/delete', [TarefaController::class, 'destroy'])
             ->name('tarefas.delete');
-        Route::get('/tarefas/{tarefa}/encerrar', [TarefaController::class, 'encerrar'])
+        Route::post('/tarefas/{tarefa}/encerrar', [TarefaController::class, 'encerrar'])
             ->name('tarefas.encerrar');
     });
 

@@ -120,6 +120,10 @@
         const URL = '{{route("dashboard.apps.sites.status-inscrito", ["evento_id" => $evento->id, "inscrito_id" => ":id"])}}';
         $.ajax({
             url: URL.replace(':id', id),
+            type: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
             success: (response) => {
                 iziToast.success({
                     message: 'Status alterado com sucesso!',

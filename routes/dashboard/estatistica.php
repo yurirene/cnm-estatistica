@@ -26,9 +26,9 @@ Route::group(['middleware' => ['auth', 'auth-sistema'], 'prefix' => 'dashboard',
             ->name('estatistica.atualizarValorAciAno');
         Route::post('/estatistica/exportarExcel', [EstatisticaController::class, 'exportarExcel'])
             ->name('estatistica.exportarExcel');
-        Route::get('/estatistica/atualizar-ranking', [EstatisticaController::class, 'atualizarRanking'])
+        Route::post('/estatistica/atualizar-ranking', [EstatisticaController::class, 'atualizarRanking'])
             ->name('estatistica.atualizar-ranking');
-        Route::get('/estatistica/atualizar-tudo', [EstatisticaController::class, 'atualizarTodosOsDados'])
+        Route::post('/estatistica/atualizar-tudo', [EstatisticaController::class, 'atualizarTodosOsDados'])
             ->name('estatistica.atualizar-tudo');
         Route::get('/game-ump', [GamificacaoConfiguracaoController::class, 'index'])
             ->name('game-ump.index');

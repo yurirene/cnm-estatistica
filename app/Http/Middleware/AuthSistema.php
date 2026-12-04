@@ -21,6 +21,13 @@ class AuthSistema
         ];
 
         if (auth()->user()?->must_change_password && !in_array($route, $excpetions, true)) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'message' => 'Por segurança, troque sua senha antes de continuar.',
+                    'forcar_troca_senha' => true,
+                ], 403);
+            }
+
             return redirect()->route('dashboard.home')->with([
                 'mensagem' => [
                     'status' => false,
@@ -41,6 +48,13 @@ class AuthSistema
                 'route' => $route,
                 'ip' => $request->ip(),
             ]);
+
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'message' => 'Voce não tem permissão!',
+                ], 403);
+            }
+
             return redirect()->route('dashboard.home')->with([
                 'mensagem' => [
                     'status' => false,

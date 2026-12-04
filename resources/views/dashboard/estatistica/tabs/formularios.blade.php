@@ -111,7 +111,7 @@
                     text: 'Atualizar Lista',
                     className: 'bg-primary text-white',
                     action: function ( e, dt, node, config ) {
-                        window.location.href = ROUTE_ATUALIZAR_LISTA;
+                        alertConfirmar(ROUTE_ATUALIZAR_LISTA, 'Atualizar a lista de formulários?', 'POST');
                     }
                 },
                 {

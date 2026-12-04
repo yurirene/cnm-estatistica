@@ -20,7 +20,7 @@
                         <div class="col">
                             <ul class="nav nav-pills justify-content-end">
                                 <li class="nav-item mr-2 mr-md-0">
-                                    <a href="{{ route('dashboard.pesquisas.limpar-respostas', $pesquisa->id) }}" onclick="confirmar(this)" class="btn btn-danger py-2 px-3 active">
+                                    <a href="{{ route('dashboard.pesquisas.limpar-respostas', $pesquisa->id) }}" onclick="confirmar(this, 'DELETE')" class="btn btn-danger py-2 px-3 active">
                                         <span class="d-none d-md-block"><i class="fas fa-exclamation-triangle"></i> Limpar Respostas</span>
                                     </a>
                                 </li>

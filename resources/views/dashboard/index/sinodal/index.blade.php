@@ -167,6 +167,9 @@
 @push('js')
 <script>
     $(function() {
+        @if(auth()->user()?->must_change_password || session('forcar_troca_senha'))
+            return;
+        @endif
         var rotaExport = "{{ route('dashboard.formularios-federacao.export', ':id') }}";
         $('#formularios-entregues-table').DataTable({
             dom: 'frtip',

@@ -135,9 +135,10 @@
                             <button class="fe-btn fe-btn-outline" id="apenas-salvar" type="button">Apenas salvar</button>
                             @endif
                             @if(isset($notificarCE) && $notificarCE)
-                            <a href="{{ route('dashboard.formularios-sinodais.notificar-ce') }}" class="fe-btn fe-btn-outline" id="notificar-ce">
+                            <button type="button" class="fe-btn fe-btn-outline" id="notificar-ce"
+                                onclick="alertConfirmar('{{ route('dashboard.formularios-sinodais.notificar-ce') }}', 'Enviar notificação para a CE?', 'POST')">
                                 <i class="fas fa-bullhorn"></i> Notificar
-                            </a>
+                            </button>
                             @endif
                             @if($qualidade_entrega['porcentagem'] >= $qualidade_entrega['minimo'])
                                 {!! Form::submit((!isset($formulario) || !$formularioEntregue ? 'Enviar formulário' : 'Atualizar'), ['class' => 'fe-btn fe-btn-primary']) !!}

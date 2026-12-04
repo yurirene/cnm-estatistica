@@ -42,7 +42,7 @@ Route::group(['middleware' => ['auth', 'auth-sistema'], 'prefix' => 'dashboard',
             ->name('formularios-sinodal.export');
         Route::post('/formularios-sinodais-salvar', [FormularioSinodalController::class, 'salvarPreenchimento'])
             ->name('formularios-sinodais.apenas-salvar');
-        Route::get('/formularios-sinodais-notificar-ce', [FormularioSinodalController::class, 'notificarCE'])
+        Route::post('/formularios-sinodais-notificar-ce', [FormularioSinodalController::class, 'notificarCE'])
             ->name('formularios-sinodais.notificar-ce');
     });
 });
@@ -72,7 +72,7 @@ Route::group(['middleware' => ['auth', 'auth-sistema'], 'prefix' => 'dashboard',
     Route::group(['modulo' => 'pesquisas'], function () {
         Route::resource('/pesquisas', PesquisaController::class)
             ->names('pesquisas');
-        Route::get('/pesquisas/{pesquisa}/status', [PesquisaController::class, 'status'])
+        Route::post('/pesquisas/{pesquisa}/status', [PesquisaController::class, 'status'])
             ->name('pesquisas.status');
         Route::get('/pesquisas/{pesquisa}/respostas', [PesquisaController::class, 'respostas'])
             ->name('pesquisas.respostas');
@@ -117,9 +117,9 @@ Route::group(['middleware' => ['auth', 'auth-sistema'], 'prefix' => 'dashboard',
             ->name('comprovante-aci.index');
         Route::post('/comprovante-aci', [ComprovanteACIController::class, 'store'])
             ->name('comprovante-aci.store');
-        Route::get('/comprovante-aci/{comprovante}/status', [ComprovanteACIController::class, 'status'])
+        Route::post('/comprovante-aci/{comprovante}/status', [ComprovanteACIController::class, 'status'])
             ->name('comprovante-aci.status');
-        Route::get('/comprovante-aci/{comprovante}/meta-atingida', [ComprovanteACIController::class, 'metaAtingida'])
+        Route::post('/comprovante-aci/{comprovante}/meta-atingida', [ComprovanteACIController::class, 'metaAtingida'])
             ->name('comprovante-aci.meta-atingida');
     });
 });

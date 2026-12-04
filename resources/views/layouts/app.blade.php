@@ -439,10 +439,11 @@
     @endif
 
     <script>
-        function confirmar(input)
+        function confirmar(input, method = 'GET')
         {
             event.preventDefault();
             var rota = $(input).attr('href');
+            var httpMethod = (method || 'GET').toUpperCase();
             iziToast.error({
                 timeout: 20000,
                 close: false,
@@ -456,7 +457,11 @@
                 buttons: [
                     ['<button><b>Sim</b></button>', function (instance, toast) {
                         instance.hide({ transitionOut: 'fadeOut' }, toast, 'button');
-                        submitMethodForm(rota, 'DELETE');
+                        if (httpMethod === 'GET') {
+                            window.location.href = rota;
+                            return;
+                        }
+                        submitMethodForm(rota, httpMethod);
                     }, true],
                     ['<button>Cancelar</button>', function (instance, toast) {
                         instance.hide({ transitionOut: 'fadeOut' }, toast, 'button');

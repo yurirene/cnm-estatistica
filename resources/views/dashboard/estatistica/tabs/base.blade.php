@@ -35,11 +35,12 @@
                                     Atualizar Tudo
                                 </div>
                                 <div class="card-body">
-                                    <a href="{{ route('dashboard.estatistica.atualizar-tudo') }}"
+                                    <button type="button"
                                         class="btn btn-primary mt-2"
+                                        onclick="alertConfirmar('{{ route('dashboard.estatistica.atualizar-tudo') }}', 'Atualizar todos os dados estatísticos?', 'POST')"
                                     >
                                         <i class="fas fa-sync"></i> Atualizar Tudo
-                                    </a>
+                                    </button>
                                 </div>
                             </div>
                         </div>

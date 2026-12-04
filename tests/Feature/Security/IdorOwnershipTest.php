@@ -50,7 +50,7 @@ class IdorOwnershipTest extends TestCase
 
         $this->actingAs($a['user'])
             ->withoutMiddleware([\App\Http\Middleware\AuthSistema::class])
-            ->get(route('dashboard.apps.sites.status-evento', $evento->id))
+            ->post(route('dashboard.apps.sites.status-evento', $evento->id))
             ->assertForbidden();
 
         $this->assertEquals(0, (int) $evento->fresh()->status);
