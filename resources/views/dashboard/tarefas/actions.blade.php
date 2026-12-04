@@ -19,12 +19,12 @@
             Editar
         </button>
         @if($tarefa->status->value === 'pendente')
-        <a href="{{ route('dashboard.tarefas.encerrar', $tarefa) }}"
+        <button type="button"
             class="dropdown-item text-success"
-            onclick="return confirm('Marcar esta tarefa como concluída?');"
+            onclick="alertConfirmar('{{ route('dashboard.tarefas.encerrar', $tarefa) }}', 'Marcar esta tarefa como concluída?', 'POST')"
         >
             Concluir
-        </a>
+        </button>
         @endif
         <button type="button"
             class="dropdown-item text-danger"

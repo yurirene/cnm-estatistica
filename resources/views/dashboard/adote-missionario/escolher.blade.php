@@ -128,7 +128,7 @@
                                             <div class="flex-grow-1"></div>
                                         @endif
                                         <button type="button" class="btn btn-primary btn-block mt-3"
-                                            onclick="alertConfirmar('{{ route('dashboard.adote-missionario.adotar', $missionario->id) }}', 'Confirma a adoção deste missionário? Esta ação não poderá ser desfeita pela sua instância.')">
+                                            onclick="alertConfirmar('{{ route('dashboard.adote-missionario.adotar', $missionario->id) }}', 'Confirma a adoção deste missionário? Esta ação não poderá ser desfeita pela sua instância.', 'POST')">
                                             Adotar
                                         </button>
                                     </div>

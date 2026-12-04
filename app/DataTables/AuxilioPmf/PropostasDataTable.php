@@ -53,12 +53,10 @@ class PropostasDataTable extends DataTable
                     return '-';
                 }
 
-                $aprovar = '<a href="' . route('dashboard.auxilio-pmf.proposta.aprovar', $sql->id) . '"'
-                    . ' class="btn btn-sm btn-success"'
-                    . ' onclick="return confirm(\'Aprovar esta proposta?\')">Aprovar</a>';
-                $rejeitar = '<a href="' . route('dashboard.auxilio-pmf.proposta.rejeitar', $sql->id) . '"'
-                    . ' class="btn btn-sm btn-danger"'
-                    . ' onclick="return confirm(\'Rejeitar esta proposta? A sinodal não poderá enviar outra neste ano.\')">Rejeitar</a>';
+                $aprovar = '<button type="button" class="btn btn-sm btn-success"'
+                    . ' onclick="alertConfirmar(\'' . route('dashboard.auxilio-pmf.proposta.aprovar', $sql->id) . '\', \'Aprovar esta proposta?\', \'POST\')">Aprovar</button>';
+                $rejeitar = '<button type="button" class="btn btn-sm btn-danger"'
+                    . ' onclick="alertConfirmar(\'' . route('dashboard.auxilio-pmf.proposta.rejeitar', $sql->id) . '\', \'Rejeitar esta proposta? A sinodal não poderá enviar outra neste ano.\', \'POST\')">Rejeitar</button>';
 
                 return $aprovar . ' ' . $rejeitar;
             })

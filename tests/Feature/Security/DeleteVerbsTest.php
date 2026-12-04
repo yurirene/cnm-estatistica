@@ -56,6 +56,14 @@ class DeleteVerbsTest extends TestCase
             '/dashboard/apps/sites/evt-1/remover-inscrito/1',
             '/dashboard/apps/sites/evt-1/limpar-lista',
             '/dashboard/ce/remover-documentos/1',
+            '/dashboard/comissao-executiva/1/encerrar',
+            '/dashboard/tarefas/1/encerrar',
+            '/dashboard/auxilio-pmf/1/encerrar',
+            '/dashboard/adote-missionario/sincronizar-jmn',
+            '/dashboard/adote-missionario/1/adotar',
+            '/dashboard/auxilio-pmf/proposta/1/aprovar',
+            '/dashboard/estatistica/atualizar-tudo',
+            '/dashboard/apps/sites/evt-1/status-evento',
         ];
 
         foreach ($paths as $path) {

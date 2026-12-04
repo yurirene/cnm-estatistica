@@ -17,11 +17,11 @@
                         </div>
                         <div class="col-md-9 text-right">
                             <button type="button" class="btn btn-info"
-                                onclick="alertConfirmar('{{ route('dashboard.adote-missionario.sincronizar-jmn') }}', 'Sincronizar missionários da JMN? Os dados existentes serão atualizados sem alterar as adoções.')">
+                                onclick="alertConfirmar('{{ route('dashboard.adote-missionario.sincronizar-jmn') }}', 'Sincronizar missionários da JMN? Os dados existentes serão atualizados sem alterar as adoções.', 'POST')">
                                 <i class="fas fa-sync-alt"></i> Sincronizar JMN
                             </button>
                             <button type="button" class="btn btn-info"
-                                onclick="alertConfirmar('{{ route('dashboard.adote-missionario.sincronizar-apmt') }}', 'Sincronizar missionários da APMT? Os dados existentes serão atualizados sem alterar as adoções.')">
+                                onclick="alertConfirmar('{{ route('dashboard.adote-missionario.sincronizar-apmt') }}', 'Sincronizar missionários da APMT? Os dados existentes serão atualizados sem alterar as adoções.', 'POST')">
                                 <i class="fas fa-sync-alt"></i> Sincronizar APMT
                             </button>
                             <button type="button" class="btn btn-warning"

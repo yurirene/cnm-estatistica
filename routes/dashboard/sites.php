@@ -46,17 +46,17 @@ Route::group(
                 '/apps/sites/{sinodal_id}/remover-secretaria/{config}/{chave}',
                 [SiteController::class, 'removerSecretaria']
             )->name('apps.sites.remover-secretaria');
-            Route::get('/apps/sites/{sinodal_id}/status',[EventoController::class, 'status'])
+            Route::post('/apps/sites/{sinodal_id}/status',[EventoController::class, 'status'])
                 ->name('apps.sites.eventos.status');
             Route::get('/apps/sites/{sinodal_id}/update',[EventoController::class, 'update'])
                 ->name('apps.sites.eventos.update');
             Route::put('/apps/sites/{evento_id}/atualizar-config-evento',[EventoController::class, 'atualizar'])
                 ->name('apps.sites.atualizar-config-evento');
-            Route::get('/apps/sites/{evento_id}/status-evento',[EventoController::class, 'status'])
+            Route::post('/apps/sites/{evento_id}/status-evento',[EventoController::class, 'status'])
                 ->name('apps.sites.status-evento');
             Route::delete('/apps/sites/{evento_id}/limpar-config',[EventoController::class, 'limparConfig'])
                 ->name('apps.sites.limpar-config');
-            Route::get(
+            Route::post(
                 '/apps/sites/{evento_id}/status-inscrito/{inscrito_id}',
                 [EventoController::class, 'statusInscrito']
             )->name('apps.sites.status-inscrito');

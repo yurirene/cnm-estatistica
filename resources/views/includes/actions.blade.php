@@ -7,7 +7,10 @@
         <a class="dropdown-item" href="{{ route($route.'.show', $id) }}">Visualizar</a>
         @endif 
         @if(isset($confirmar) && $confirmar == true)
-        <a class="dropdown-item" href="{{ route($route.'.confirmar', $id) }}">Confirmar</a>
+        <button type="button" class="dropdown-item"
+            onclick="alertConfirmar('{{ route($route.'.confirmar', $id) }}', 'Confirmar esta ação?', 'POST')">
+            Confirmar
+        </button>
         @endif
         @if(!isset($edit) || (isset($edit) && $edit == true))
         <a class="dropdown-item" href="{{ route($route.'.edit', $id) }}">Editar</a>
@@ -19,12 +22,16 @@
         <a class="dropdown-item" target="_blank" href="{{ $abrir }}">Abrir</a>
         @endif
         @if(isset($status) && $status == true)
-        <a class="dropdown-item" href="{{ route($route.'.status', $id) }}">Alterar Status</a>
+        <button type="button" class="dropdown-item"
+            onclick="alertConfirmar('{{ route($route.'.status', $id) }}', 'Alterar o status deste registro?', 'POST')">
+            Alterar Status
+        </button>
         @endif
         @if(!empty($metaAtingida))
-        <a class="dropdown-item" href="{{ route($route.'.meta-atingida', $id) }}">
+        <button type="button" class="dropdown-item"
+            onclick="alertConfirmar('{{ route($route.'.meta-atingida', $id) }}', '{{ !empty($jaMetaAtingida) ? 'Remover meta atingida?' : 'Marcar meta como atingida?' }}', 'POST')">
             {{ !empty($jaMetaAtingida) ? 'Remover meta atingida' : 'Meta atingida' }}
-        </a>
+        </button>
         @endif
         @if(isset($configuracoes) && $configuracoes == true)
         <a class="dropdown-item" href="{{ route($route.'.configuracoes', $id) }}">Configurações</a>

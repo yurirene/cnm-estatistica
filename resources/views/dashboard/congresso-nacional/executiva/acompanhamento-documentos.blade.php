@@ -7,9 +7,10 @@
                         <h3 class="mb-0">Entrega de Documentos (Federações e Sinodais)</h3>
                     </div>
                     <div class="col-auto d-flex gap-2">
-                        <a href="{{ route('dashboard.cn.executiva.sincronizar-documentos-instancias') }}" class="btn btn-primary">
+                        <button type="button" class="btn btn-primary"
+                            onclick="alertConfirmar('{{ route('dashboard.cn.executiva.sincronizar-documentos-instancias') }}', 'Sincronizar documentos das instâncias?', 'POST')">
                             <i class="fas fa-sync-alt"></i> Sincronizar
-                        </a>
+                        </button>
                         <a href="{{ route('dashboard.cn.executiva.exportar-documentos-instancias-csv') }}" class="btn btn-outline-primary">
                             <i class="fas fa-file-csv"></i> Exportar CSV
                         </a>

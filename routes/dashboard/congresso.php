@@ -19,7 +19,7 @@ Route::group(
                 ->parameter('comissao-executiva', 'reuniao')
                 ->except(['destroy']);
 
-            Route::get('comissao-executiva/{reuniao}/sincronizar-inscritos', [ComissaoExecutivaController::class, 'sincronizarInscritos'])
+            Route::post('comissao-executiva/{reuniao}/sincronizar-inscritos', [ComissaoExecutivaController::class, 'sincronizarInscritos'])
                 ->name('comissao-executiva.sincronizar-inscritos');
             Route::get('comissao-executiva/{reuniao}/download-documentos', [ComissaoExecutivaController::class, 'downloadDocumentos'])
                 ->name('comissao-executiva.download-documentos');
@@ -27,12 +27,12 @@ Route::group(
                 ->name('comissao-executiva.download-credenciais');
             Route::delete('comissao-executiva/{reuniao}/delete', [ComissaoExecutivaController::class, 'delete'])
                 ->name('comissao-executiva.delete');
-            Route::get('comissao-executiva/{reuniao}/encerrar', [ComissaoExecutivaController::class, 'encerrar'])
+            Route::post('comissao-executiva/{reuniao}/encerrar', [ComissaoExecutivaController::class, 'encerrar'])
                 ->name('comissao-executiva.encerrar');
             Route::get('comissao-executiva-delegados-datatable/{reuniao}', [ComissaoExecutivaController::class, 'delegadosDatatable'])
                 ->name('comissao-executiva.delegados-datatable');
 
-            Route::get('comissao-executiva/{documento}/confirmar', [ComissaoExecutivaController::class, 'confirmarDocumento'])
+            Route::post('comissao-executiva/{documento}/confirmar', [ComissaoExecutivaController::class, 'confirmarDocumento'])
                 ->name('comissao-executiva.confirmar');
             Route::get('comissao-executiva/delegado/{delegado}/edit', [DelegadoComissaoExecutivaController::class, 'edit'])
                 ->name('comissao-executiva.delegado.edit');
@@ -119,7 +119,7 @@ Route::group(
                 ->name('cn.executiva.exportar-delegados-csv');
             Route::post('congresso-nacional/executiva/reuniao', [CongressoNacionalController::class, 'storeReuniao'])
                 ->name('cn.executiva.reuniao.store');
-            Route::get('congresso-nacional/executiva/sincronizar-inscritos', [CongressoNacionalController::class, 'sincronizarInscritos'])
+            Route::post('congresso-nacional/executiva/sincronizar-inscritos', [CongressoNacionalController::class, 'sincronizarInscritos'])
                 ->name('cn.executiva.sincronizar-inscritos');
             Route::put('congresso-nacional/executiva/{delegado}', [CongressoNacionalController::class, 'updateStatusDelegado'])
                 ->name('cn.executiva.delegado.update');
@@ -132,7 +132,7 @@ Route::group(
                 ->name('cn.executiva.delegado.exportar-diretoria');
             Route::get('congresso-nacional/executiva/delegado/{delegado}/exportar-relatorio-estatistico', [CongressoNacionalController::class, 'exportRelatorioEstatistico'])
                 ->name('cn.executiva.delegado.exportar-relatorio-estatistico');
-            Route::get('congresso-nacional/executiva/sincronizar-documentos-instancias', [CongressoNacionalController::class, 'sincronizarDocumentosInstancias'])
+            Route::post('congresso-nacional/executiva/sincronizar-documentos-instancias', [CongressoNacionalController::class, 'sincronizarDocumentosInstancias'])
                 ->name('cn.executiva.sincronizar-documentos-instancias');
             Route::get('congresso-nacional/executiva/exportar-documentos-instancias-csv', [CongressoNacionalController::class, 'exportDocumentosInstanciasCsv'])
                 ->name('cn.executiva.exportar-documentos-instancias-csv');

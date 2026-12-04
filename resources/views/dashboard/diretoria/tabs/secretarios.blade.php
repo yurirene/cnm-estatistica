@@ -135,7 +135,7 @@
             let secretaria = button.data('secretaria')
             let id = button.data('id')
             let rota = ROTA_REMOVE_SECRETARIO.replace(':id', id);
-            alertConfirmar(rota, `Deseja remover a Secretaria ${secretaria}?`);
+            alertConfirmar(rota, `Deseja remover a Secretaria ${secretaria}?`, 'DELETE');
         });
     </script>
 @endpush

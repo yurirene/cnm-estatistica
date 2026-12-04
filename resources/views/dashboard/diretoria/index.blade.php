@@ -85,10 +85,11 @@
                             </button>
 
                             @if (isset($notificarCe) && $notificarCe)
-                            <a href="{{ route('dashboard.diretoria-sinodal.notificar-ce') }}" class="btn btn-primary">
+                            <button type="button" class="btn btn-primary"
+                                onclick="alertConfirmar('{{ route('dashboard.diretoria-sinodal.notificar-ce') }}', 'Enviar notificação para a CE?', 'POST')">
                                 <i class='fas fa-bullhorn'></i>
                                 Notificar
-                            </a>
+                            </button>
                             @endif
                         </div>
                     </div>

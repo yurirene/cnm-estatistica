@@ -127,7 +127,7 @@
                                 <a
                                     href="{{ route('dashboard.comissao-executiva.encerrar', $reuniao->id) }}"
                                     class="btn btn-danger"
-                                    onclick="confirmar(this)"
+                                    onclick="confirmar(this, 'POST')"
                                 >
                                     Encerrar Reunião
                                 </a>
