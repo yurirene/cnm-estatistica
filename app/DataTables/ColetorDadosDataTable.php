@@ -55,7 +55,7 @@ class ColetorDadosDataTable extends DataTable
      */
     public function html()
     {
-        $rotaDelete = route('coletor-dados.restaurar', ['local' => auth()->user()->local_id]);
+        $rotaDelete = route('dashboard.coletor-dados.restaurar', ['local' => auth()->user()->local_id]);
 
         return $this->builder()
                     ->setTableId('coletor-dados-table')
@@ -76,7 +76,7 @@ class ColetorDadosDataTable extends DataTable
                             ],
                             [
                                 'text' => '<i class="fas fa-trash"></i> Apagar tudo',
-                                'action' => "function() { alertConfirmar('{$rotaDelete}', 'Deseja apagar todos os formulários, até os respondidos? (Faça isso se quiser coletar tudo novamente)') }",
+                                'action' => "function() { alertConfirmar('{$rotaDelete}', 'Deseja apagar todos os formulários, até os respondidos? (Faça isso se quiser coletar tudo novamente)', 'POST') }",
                                 'className' => 'btn-danger'
                             ]
                         ],
