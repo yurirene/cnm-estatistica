@@ -178,6 +178,9 @@
     }
 
     $(function() {
+        @if(auth()->user()?->must_change_password || session('forcar_troca_senha'))
+            return;
+        @endif
         var rotaExport = "{{ route('dashboard.formularios-sinodal.export', ':id') }}";
         var isPresidente = {{ $execPresidente ? 'true' : 'false' }};
         var columns = [
