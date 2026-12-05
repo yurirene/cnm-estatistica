@@ -187,6 +187,7 @@ class GamificacaoConsultaService
         $tiposSelo = [
             TipoConquista::SeloEntregaAntecipada->value,
             TipoConquista::SeloEngajamento100->value,
+            TipoConquista::SeloAciEmDia->value,
         ];
 
         return Conquista::withoutGlobalScopes()
@@ -202,6 +203,8 @@ class GamificacaoConsultaService
             ->map(fn (Conquista $selo) => [
                 'tipo' => $selo->tipo->value,
                 'label' => $selo->tipo->label(),
+                'imagem' => $selo->tipo->imagem(),
+                'descricao' => $selo->tipo->descricao(),
             ])
             ->values()
             ->all();

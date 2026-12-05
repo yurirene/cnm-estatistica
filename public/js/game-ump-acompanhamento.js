@@ -8,6 +8,47 @@
   const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
+  const htmlSelo = (s) => {
+    const label = esc(s.label);
+    const descricao = esc(s.descricao || '');
+    const titulo = descricao || label;
+    if (s.imagem) {
+      return `<button type="button" class="game-selo-btn" data-selo-src="${esc(s.imagem)}" data-selo-label="${label}" data-selo-descricao="${descricao}" title="${titulo}" aria-label="Ampliar ${label}">
+        <img class="game-selo" src="${esc(s.imagem)}" alt="${label}">
+      </button>`;
+    }
+    return `<span class="game-selo game-selo-texto" title="${titulo}">${label}</span>`;
+  };
+
+  function abrirSelo(src, label, descricao) {
+    const dlg = $('#game-selo-modal');
+    if (!dlg || !src) return;
+    dlg.innerHTML = `
+      <form method="dialog" class="game-selo-modal-corpo">
+        <button type="submit" class="game-selo-modal-fechar" aria-label="Fechar">×</button>
+        <img src="${esc(src)}" alt="${esc(label)}">
+        <p>${esc(label)}</p>
+        ${descricao ? `<small class="game-selo-modal-legenda">${esc(descricao)}</small>` : ''}
+      </form>`;
+    dlg.showModal();
+  }
+
+  function renderLegendaSelos() {
+    const el = $('#game-selos-legenda');
+    if (!el) return;
+    const itens = painel.selos_legenda || [];
+    if (!itens.length || emCiclo()) {
+      el.hidden = true;
+      el.innerHTML = '';
+      return;
+    }
+    el.hidden = false;
+    el.innerHTML = `<h3 class="h6 mb-2">Legenda dos selos</h3><ul>${itens.map((s) => `
+      <li>
+        ${s.imagem ? `<img src="${esc(s.imagem)}" alt="${esc(s.label)}">` : ''}
+        <div><strong>${esc(s.label)}</strong><span>${esc(s.descricao || '')}</span></div>
+      </li>`).join('')}</ul>`;
+  }
   const dataBr = (iso) => (iso || '').split('-').reverse().join('/');
   const porCento = (v) => `${Math.round(v * 100)}%`;
   const NOME_TIPO = { sinodal: 'Sinodais', federacao: 'Federações' };
@@ -251,6 +292,7 @@
     const crits = painel.criterios || [];
     exportavel = [];
     $('#game-legenda').hidden = emCiclo();
+    renderLegendaSelos();
 
     const nomeBtn = (o) => `<button type="button" class="game-nome" data-org="${esc(o.id)}">${esc(o.nome)}</button>${o.sinodal ? `<small class="d-block text-muted">${esc(o.sinodal)}</small>` : ''}`;
     const grupo = (liga, n) => `<tr class="game-grupo liga-${esc(liga)}"><th colspan="${n}" scope="colgroup">${esc(nomeLiga(liga))}<span>${esc(faixaLiga(liga))}</span></th></tr>`;
@@ -295,9 +337,9 @@
           const pilares = crits.map((c) => (o.pilares || []).find((p) => p.id === c.id) || {
             id: c.id, label: c.label, pontos: 0, situacao: 'pendente', medida: ''
           });
-          const selos = (o.selos || []).map((s) => `<span class="game-selo">${esc(s.label)}</span>`).join('') || '–';
+          const selos = (o.selos || []).map((s) => htmlSelo(s)).join('') || '–';
           corpo += `<tr><td>${o.posicao || '—'}º</td><td class="text-left">${nomeBtn(o)}</td>${pilares.map((p) => `<td>${celula(p)}</td>`).join('')}
-            <td class="game-total">${o.pontos_ano}</td><td>${selos}</td></tr>`;
+            <td class="game-total">${o.pontos_ano}</td><td class="game-selos">${selos}</td></tr>`;
           exportavel.push([o.posicao, o.nome, nomeLiga(o.liga), ...pilares.map((p) => p.pontos), o.pontos_ano, (o.selos || []).map((s) => s.label).join(', ')]);
         });
       });
@@ -318,6 +360,77 @@
         tabela();
       };
     }
+  }
+
+  function fmtPct(v) {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return '–';
+    return `${n.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}%`;
+  }
+
+  function criterioQueDesempatou(a, b) {
+    if (Number(a.pontos_ano) !== Number(b.pontos_ano)) return 'Pontos do ano';
+    if (Number(a.percentual_aci) !== Number(b.percentual_aci)) return '% ACI';
+    if (Number(a.percentual_evangelismo) !== Number(b.percentual_evangelismo)) return '% Evangelismo / Ação Social';
+    if (Number(a.socios) !== Number(b.socios)) return 'Sócios ativos';
+    return 'Ordem técnica';
+  }
+
+  function htmlDesempate(org) {
+    if (emCiclo()) {
+      return `<section class="game-desempate">
+        <h3 class="h5">Desempate na liga</h3>
+        <p class="text-muted small mb-0">A classificação oficial é anual. Selecione um exercício para ver o desempate entre empatados.</p>
+      </section>`;
+    }
+
+    const empatados = orgs()
+      .filter((o) => o.liga === org.liga && o.id !== org.id && Number(o.pontos_ano) === Number(org.pontos_ano))
+      .sort((a, b) => (a.posicao || 0) - (b.posicao || 0));
+
+    const meusCriterios = `
+      <ul class="game-desempate-meus">
+        <li><span>Pontos do ano</span><strong>${org.pontos_ano}</strong></li>
+        <li><span>% ACI</span><strong>${fmtPct(org.percentual_aci)}</strong></li>
+        <li><span>% Evangelismo / Ação Social</span><strong>${fmtPct(org.percentual_evangelismo)}</strong></li>
+        <li><span>Sócios ativos</span><strong>${org.socios ?? 0}</strong></li>
+      </ul>`;
+
+    if (!empatados.length) {
+      return `<section class="game-desempate">
+        <h3 class="h5">Desempate na liga</h3>
+        <p class="mb-2">Nenhuma outra organização empatou em pontos nesta liga neste exercício.</p>
+        <p class="text-muted small mb-2">Ordem (art. 31): pontos → % ACI → % evangelismo → sócios.</p>
+        ${meusCriterios}
+      </section>`;
+    }
+
+    const cards = empatados.map((o) => {
+      const criterio = criterioQueDesempatou(org, o);
+      const melhor = (org.posicao || 99) < (o.posicao || 99);
+      return `<article class="game-desempate-card">
+        <header>
+          <strong>${o.posicao || '—'}º · ${esc(o.nome)}</strong>
+          <span class="game-desempate-tag ${melhor ? 'frente' : 'atras'}">${melhor ? 'À frente' : 'Atrás'} por ${esc(criterio)}</span>
+        </header>
+        <dl>
+          <div><dt>Pts</dt><dd>${o.pontos_ano}</dd></div>
+          <div><dt>% ACI</dt><dd>${fmtPct(o.percentual_aci)}</dd></div>
+          <div><dt>% Evang.</dt><dd>${fmtPct(o.percentual_evangelismo)}</dd></div>
+          <div><dt>Sócios</dt><dd>${o.socios ?? 0}</dd></div>
+        </dl>
+      </article>`;
+    }).join('');
+
+    return `<section class="game-desempate">
+      <h3 class="h5">Desempate na liga</h3>
+      <p class="mb-2">${empatados.length} empatada(s) em <strong>${org.pontos_ano}</strong> pts nesta liga.</p>
+      <p class="text-muted small mb-2">Ordem (art. 31): pontos → % ACI → % evangelismo → sócios.</p>
+      <h4 class="h6">Seus critérios</h4>
+      ${meusCriterios}
+      <h4 class="h6 mt-3">Comparativo</h4>
+      <div class="game-desempate-lista">${cards}</div>
+    </section>`;
   }
 
   function abrirDetalhe(id) {
@@ -355,8 +468,9 @@
         <div class="game-d-total">${emCiclo() ? org.pontos_ciclo : org.pontos_ano}<small>de ${emCiclo() ? maxCiclo : maxAno} pontos${emCiclo() ? ' no ciclo' : ` em ${ano}`}${org.posicao ? `, ${org.posicao}º na liga` : ''} (${(NOME_STATUS[st] || st).toLowerCase()})</small></div>
       </div>
       <div class="game-d-corpo">
-        ${(org.selos || []).length ? `<p>${(org.selos || []).map((s) => `<span class="game-selo">${esc(s.label)}</span>`).join(' ')}</p>` : ''}
+        ${(org.selos || []).length ? `<p class="game-selos">${(org.selos || []).map((s) => htmlSelo(s)).join('')}</p>` : ''}
         <section><h3 class="h5">Critérios de ${ano}</h3>${criteriosHtml}</section>
+        ${htmlDesempate(org)}
         <section>
           <h3 class="h5">Caminho até o Congresso Nacional 2030</h3>
           <div class="game-regua" role="img" aria-label="${org.pontos_ciclo} pontos no ciclo de ${maxCiclo}">
@@ -448,10 +562,23 @@
     tabela();
   };
   document.addEventListener('click', (e) => {
+    const seloBtn = e.target.closest('[data-selo-src]');
+    if (seloBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      abrirSelo(
+        seloBtn.dataset.seloSrc,
+        seloBtn.dataset.seloLabel || '',
+        seloBtn.dataset.seloDescricao || ''
+      );
+      return;
+    }
     const alvo = e.target.closest('[data-org]');
     if (alvo && root.contains(alvo)) abrirDetalhe(alvo.dataset.org);
     const dlg = $('#game-detalhe');
     if (e.target.closest('[data-fechar]') || e.target === dlg) dlg.close();
+    const seloDlg = $('#game-selo-modal');
+    if (seloDlg && e.target === seloDlg) seloDlg.close();
   });
 
   render(true);

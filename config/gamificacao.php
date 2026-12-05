@@ -98,5 +98,6 @@ return [
         'esporadico' => ['pontos' => 2, 'natureza' => 'federacao', 'unico_ano' => false],
         'selo_entrega_antecipada' => ['pontos' => 0, 'natureza' => 'federacao', 'unico_ano' => true],
         'selo_engajamento_100' => ['pontos' => 0, 'natureza' => 'sinodal', 'unico_ano' => true],
+        'selo_aci_em_dia' => ['pontos' => 0, 'natureza' => 'sinodal', 'unico_ano' => true],
     ],
 ];

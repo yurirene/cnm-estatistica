@@ -54,7 +54,7 @@ class ComprovanteAciService
                 }
             }
 
-            GamificacaoHook::aposAci((string) $comprovante->sinodal_id);
+            GamificacaoHook::aposAci((string) $comprovante->sinodal_id, (int) $comprovante->ano);
 
             return $comprovante;
         } catch (Throwable $th) {
@@ -75,6 +75,8 @@ class ComprovanteAciService
                     ? ComprovanteACI::STATUS_APROVADO
                     : ComprovanteACI::STATUS_PENDENTE,
             ]);
+
+            GamificacaoHook::aposAci((string) $comprovante->sinodal_id, (int) $comprovante->ano);
         } catch (Throwable $th) {
             LogErroService::registrar([
                 'message' => $th->getMessage(),
@@ -93,6 +95,8 @@ class ComprovanteAciService
                     ? ComprovanteACI::STATUS_APROVADO
                     : ComprovanteACI::STATUS_META_ATINGIDA,
             ]);
+
+            GamificacaoHook::aposAci((string) $comprovante->sinodal_id, (int) $comprovante->ano);
         } catch (Throwable $th) {
             LogErroService::registrar([
                 'message' => $th->getMessage(),

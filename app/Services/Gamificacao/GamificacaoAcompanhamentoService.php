@@ -20,6 +20,7 @@ class GamificacaoAcompanhamentoService
     public function __construct(
         private readonly CalendarioGamificacao $calendario,
         private readonly DescontoResolver $descontos,
+        private readonly MontadorContexto $montador,
     ) {
     }
 
@@ -92,7 +93,30 @@ class GamificacaoAcompanhamentoService
             'prazos' => $prazos,
             'adesao' => $adesao,
             'organizacoes' => $organizacoes,
+            'selos_legenda' => $this->legendaSelos($natureza),
         ];
+    }
+
+    /**
+     * @return list<array{tipo: string, label: string, imagem: ?string, descricao: string}>
+     */
+    private function legendaSelos(NaturezaInstancia $natureza): array
+    {
+        $tipos = [
+            TipoConquista::SeloEntregaAntecipada,
+            TipoConquista::SeloEngajamento100,
+        ];
+
+        if ($natureza === NaturezaInstancia::Sinodal) {
+            $tipos[] = TipoConquista::SeloAciEmDia;
+        }
+
+        return array_map(fn (TipoConquista $tipo) => [
+            'tipo' => $tipo->value,
+            'label' => $tipo->label(),
+            'imagem' => $tipo->imagem(),
+            'descricao' => (string) $tipo->descricao(),
+        ], $tipos);
     }
 
     private function resolverNatureza(?string $tipo): NaturezaInstancia
@@ -284,6 +308,9 @@ class GamificacaoAcompanhamentoService
         string $ciclo
     ): array {
         $selosPorInstancia = $this->carregarSelos($natureza, $ciclo);
+        $sociosVivos = $natureza === NaturezaInstancia::Sinodal
+            ? $this->montador->sociosAtivosSinodais($porInstancia->keys()->all(), $anoPeriodo)
+            : [];
 
         $organizacoes = $porInstancia->map(function (Collection $placaresAno, string $instanciaId) use (
             $natureza,
@@ -291,7 +318,8 @@ class GamificacaoAcompanhamentoService
             $statusExercicios,
             $anoPeriodo,
             $emCiclo,
-            $selosPorInstancia
+            $selosPorInstancia,
+            $sociosVivos
         ) {
             /** @var Collection<int, Placar> $porAno */
             $porAno = $placaresAno->keyBy(fn (Placar $p) => (int) $p->ano_referencia);
@@ -338,6 +366,8 @@ class GamificacaoAcompanhamentoService
                 ->map(fn (array $selo) => [
                     'tipo' => $selo['tipo'],
                     'label' => $selo['label'],
+                    'imagem' => $selo['imagem'],
+                    'descricao' => $selo['descricao'],
                 ])
                 ->all();
 
@@ -348,6 +378,8 @@ class GamificacaoAcompanhamentoService
                 array_unshift($selos, [
                     'tipo' => 'podio',
                     'label' => $porAno->get($anoPeriodo)->posicao_liga.'º da Liga',
+                    'imagem' => null,
+                    'descricao' => 'Organização entre as três primeiras colocadas da liga no resultado definitivo do exercício.',
                 ]);
             }
 
@@ -359,7 +391,17 @@ class GamificacaoAcompanhamentoService
                     ? (string) ($placarRef->federacao?->sinodal?->nome ?? $placarRef->federacao?->sinodal?->sigla ?? '')
                     : null,
                 'liga' => $placarRef->liga?->value ?? Liga::Conceicao->value,
-                'socios' => (int) $placarRef->socios_ativos,
+                'socios' => $natureza === NaturezaInstancia::Sinodal
+                    ? (int) ($sociosVivos[$instanciaId] ?? 0)
+                    : (int) ($porAno->get($anoPeriodo)?->socios_ativos
+                        ?? $placarRef->socios_ativos
+                        ?? 0),
+                'percentual_aci' => round((float) ($porAno->get($anoPeriodo)?->percentual_aci
+                    ?? $placarRef->percentual_aci
+                    ?? 0), 2),
+                'percentual_evangelismo' => round((float) ($porAno->get($anoPeriodo)?->percentual_evangelismo
+                    ?? $placarRef->percentual_evangelismo
+                    ?? 0), 2),
                 'posicao' => (int) ($porAno->get($anoPeriodo)?->posicao_liga
                     ?? $placarRef->posicao_liga
                     ?? 0),
@@ -407,7 +449,7 @@ class GamificacaoAcompanhamentoService
     }
 
     /**
-     * @return Collection<string, Collection<int, array{ano: int, tipo: string, label: string}>>
+     * @return Collection<string, Collection<int, array{ano: int, tipo: string, label: string, imagem: ?string, descricao: ?string}>>
      */
     private function carregarSelos(NaturezaInstancia $natureza, string $ciclo): Collection
     {
@@ -418,6 +460,7 @@ class GamificacaoAcompanhamentoService
             ->whereIn('tipo', [
                 TipoConquista::SeloEntregaAntecipada->value,
                 TipoConquista::SeloEngajamento100->value,
+                TipoConquista::SeloAciEmDia->value,
             ])
             ->whereNotNull($campo)
             ->get()
@@ -426,6 +469,8 @@ class GamificacaoAcompanhamentoService
                 'ano' => (int) $selo->ano_referencia,
                 'tipo' => $selo->tipo->value,
                 'label' => $selo->tipo->label(),
+                'imagem' => $selo->tipo->imagem(),
+                'descricao' => $selo->tipo->descricao(),
             ]));
     }
 

@@ -15,11 +15,50 @@
                     <div class="league-name">{{ $game->ligaLabel }}</div>
                     <div class="league-sub">{{ $game->sociosAtivos }} sócios ativos · {{ $game->faixaLiga }}</div>
                     @if(!empty($game->selos))
-                        <div class="league-sub mt-1">
+                        <div class="league-selos mt-1">
                             @foreach($game->selos as $selo)
-                                <span class="chip ok" style="margin-right:6px">{{ $selo['label'] }}</span>
+                                @if(!empty($selo['imagem']))
+                                    <button type="button"
+                                            class="game-selo-btn"
+                                            data-selo-src="{{ $selo['imagem'] }}"
+                                            data-selo-label="{{ $selo['label'] }}"
+                                            data-selo-descricao="{{ $selo['descricao'] ?? '' }}"
+                                            title="{{ $selo['descricao'] ?? $selo['label'] }}"
+                                            aria-label="Ampliar {{ $selo['label'] }}">
+                                        <img class="game-selo-hero" src="{{ $selo['imagem'] }}" alt="{{ $selo['label'] }}">
+                                    </button>
+                                @else
+                                    <span class="chip ok" style="margin-right:6px" title="{{ $selo['descricao'] ?? $selo['label'] }}">{{ $selo['label'] }}</span>
+                                @endif
                             @endforeach
                         </div>
+                        <dialog id="game-selo-modal-hero" class="game-selo-modal" aria-label="Visualização do selo"></dialog>
+                        <script>
+                            (function () {
+                                const dlg = document.getElementById('game-selo-modal-hero');
+                                if (!dlg) return;
+                                const esc = (t) => String(t || '').replace(/[&<>"']/g, (c) => ({
+                                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                                }[c]));
+                                document.querySelectorAll('.league-selos [data-selo-src]').forEach((btn) => {
+                                    btn.addEventListener('click', () => {
+                                        const src = btn.getAttribute('data-selo-src') || '';
+                                        const label = btn.getAttribute('data-selo-label') || '';
+                                        const descricao = btn.getAttribute('data-selo-descricao') || '';
+                                        dlg.innerHTML = '<form method="dialog" class="game-selo-modal-corpo">'
+                                            + '<button type="submit" class="game-selo-modal-fechar" aria-label="Fechar">×</button>'
+                                            + '<img src="' + esc(src) + '" alt="' + esc(label) + '">'
+                                            + '<p>' + esc(label) + '</p>'
+                                            + (descricao ? '<small class="game-selo-modal-legenda">' + esc(descricao) + '</small>' : '')
+                                            + '</form>';
+                                        dlg.showModal();
+                                    });
+                                });
+                                dlg.addEventListener('click', (e) => {
+                                    if (e.target === dlg) dlg.close();
+                                });
+                            })();
+                        </script>
                     @endif
                 </div>
             </div>

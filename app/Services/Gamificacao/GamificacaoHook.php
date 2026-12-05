@@ -41,9 +41,9 @@ class GamificacaoHook
         self::sinodal($sinodalId, OrigemAuditoria::Formulario);
     }
 
-    public static function aposAci(string $sinodalId): void
+    public static function aposAci(string $sinodalId, ?int $ano = null): void
     {
-        self::sinodal($sinodalId, OrigemAuditoria::Aci);
+        self::sinodal($sinodalId, OrigemAuditoria::Aci, $ano);
     }
 
     public static function aposComissaoExecutiva(string $sinodalId): void
@@ -51,12 +51,15 @@ class GamificacaoHook
         self::sinodal($sinodalId, OrigemAuditoria::Ce);
     }
 
-    private static function sinodal(string $sinodalId, OrigemAuditoria $origem = OrigemAuditoria::Formulario): void
-    {
+    private static function sinodal(
+        string $sinodalId,
+        OrigemAuditoria $origem = OrigemAuditoria::Formulario,
+        ?int $ano = null
+    ): void {
         RecalcularGamificacaoJob::dispatch(
             NaturezaInstancia::Sinodal->value,
             $sinodalId,
-            null,
+            $ano,
             $origem->value,
         );
     }

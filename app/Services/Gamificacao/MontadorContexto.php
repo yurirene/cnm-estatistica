@@ -46,11 +46,9 @@ class MontadorContexto
         $filhosEntregaram = $entregues->count();
         $percentual = $totalFilhos > 0 ? ($filhosEntregaram * 100) / $totalFilhos : 0;
 
-        $sociosAtivos = $this->sociosAtivosSinodal($ano, $locais);
-        $sociosParaLiga = $this->sociosAtivosSinodal(
-            $ano - 1,
-            $this->jurisdicao->locaisDaSinodal($sinodalId, $ano - 1)
-        );
+        // Alinhado ao relatório estatístico: soma dos ativos das federações ativas da sinodal.
+        $sociosAtivos = $this->sociosAtivosSinodal($sinodalId, $ano);
+        $sociosParaLiga = $this->sociosAtivosSinodal($sinodalId, $ano - 1);
         $evangelismo = $this->contarProgramacoes($localIds, $ano);
 
         $formularioSinodal = FormularioSinodal::where('sinodal_id', $sinodalId)
@@ -63,6 +61,12 @@ class MontadorContexto
             ->where('ano', $ano)
             ->get(['status']);
         $comprovante = $comprovantes->isNotEmpty();
+        $comprovanteAceito = $comprovantes->contains(
+            fn (ComprovanteACI $c) => in_array($c->status, [
+                ComprovanteACI::STATUS_APROVADO,
+                ComprovanteACI::STATUS_META_ATINGIDA,
+            ], true)
+        );
         $metaAtingida = $comprovantes->contains(
             fn (ComprovanteACI $c) => $c->status === ComprovanteACI::STATUS_META_ATINGIDA
         );
@@ -97,6 +101,7 @@ class MontadorContexto
             dataEntregaEstatistica: $this->dataMaioriaEntrega($entregues, $totalFilhos),
             pontosEventosPorTipo: [],
             aciMetaAtingida: $metaAtingida,
+            aciComprovanteAceito: $comprovanteAceito,
             instanciaNome: $sinodal->nome,
         );
     }
@@ -155,26 +160,50 @@ class MontadorContexto
     }
 
     /**
-     * @param  \Illuminate\Support\Collection<int, Local>  $locaisDoExercicio
+     * Sócios ativos da sinodal no exercício: soma dos formulários entregues
+     * das federações ativas vinculadas à sinodal (mesma base do relatório estatístico).
      */
-    private function sociosAtivosSinodal(int $ano, $locaisDoExercicio): int
+    public function sociosAtivosSinodal(string $sinodalId, int $ano): int
     {
-        $vinculos = $this->jurisdicao->vinculosDosLocais($locaisDoExercicio, $ano);
-        $federacaoIds = collect($vinculos)
-            ->pluck('federacao_id')
-            ->filter()
-            ->unique()
-            ->values();
+        return (int) ($this->sociosAtivosSinodais([$sinodalId], $ano)[$sinodalId] ?? 0);
+    }
 
-        if ($federacaoIds->isEmpty()) {
-            return 0;
+    /**
+     * @param  list<string>  $sinodalIds
+     * @return array<string, int>
+     */
+    public function sociosAtivosSinodais(array $sinodalIds, int $ano): array
+    {
+        $ids = array_values(array_unique(array_filter($sinodalIds)));
+        if ($ids === []) {
+            return [];
         }
 
-        return (int) FormularioFederacao::whereIn('federacao_id', $federacaoIds)
+        $federacoes = Federacao::query()
+            ->whereIn('sinodal_id', $ids)
+            ->where('status', true)
+            ->get(['id', 'sinodal_id']);
+
+        $totais = array_fill_keys($ids, 0);
+        if ($federacoes->isEmpty()) {
+            return $totais;
+        }
+
+        $ativosPorFederacao = FormularioFederacao::whereIn('federacao_id', $federacoes->pluck('id'))
             ->where('ano_referencia', $ano)
             ->where('status', EstatisticaService::FORMULARIO_ENTREGUE)
-            ->get()
-            ->sum(fn (FormularioFederacao $form) => (int) data_get($form->perfil, 'ativos', 0));
+            ->get(['federacao_id', 'perfil'])
+            ->mapWithKeys(fn (FormularioFederacao $form) => [
+                (string) $form->federacao_id => (int) data_get($form->perfil, 'ativos', 0),
+            ]);
+
+        foreach ($federacoes as $federacao) {
+            $sinodalId = (string) $federacao->sinodal_id;
+            $totais[$sinodalId] = ($totais[$sinodalId] ?? 0)
+                + (int) ($ativosPorFederacao[(string) $federacao->id] ?? 0);
+        }
+
+        return $totais;
     }
 
     private function sociosAtivosFederacao(string $federacaoId, int $ano): int

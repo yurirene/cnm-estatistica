@@ -128,8 +128,17 @@ class GamificacaoConquistaTest extends TestCase
         $this->assertTrue(TipoConquista::Djp->unicoNoAno());
         $this->assertTrue(TipoConquista::ConexaoMissionaria->unicoNoAno());
         $this->assertTrue(TipoConquista::SeloEntregaAntecipada->ehSelo());
+        $this->assertTrue(TipoConquista::SeloAciEmDia->ehSelo());
         $this->assertFalse(TipoConquista::Esporadico->unicoNoAno());
         $this->assertFalse(TipoConquista::SeloEngajamento100->ehLancavelManual());
+        $this->assertFalse(TipoConquista::SeloAciEmDia->ehLancavelManual());
+        $this->assertSame('Selo ACI em Dia', TipoConquista::SeloAciEmDia->label());
+        $this->assertSame('/img/selos/selo-aci-em-dia.png', TipoConquista::SeloAciEmDia->imagem());
+        $this->assertSame('/img/selos/selo-engajamento.png', TipoConquista::SeloEngajamento100->imagem());
+        $this->assertSame('/img/selos/selo-entrega-antecipada.png', TipoConquista::SeloEntregaAntecipada->imagem());
+        $this->assertNotEmpty(TipoConquista::SeloAciEmDia->descricao());
+        $this->assertNotEmpty(TipoConquista::SeloEngajamento100->descricao());
+        $this->assertNotEmpty(TipoConquista::SeloEntregaAntecipada->descricao());
     }
 
     public function test_escritor_libera_gravacao(): void
