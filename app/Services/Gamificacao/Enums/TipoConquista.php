@@ -13,6 +13,7 @@ enum TipoConquista: string
     case Esporadico = 'esporadico';
     case SeloEntregaAntecipada = 'selo_entrega_antecipada';
     case SeloEngajamento100 = 'selo_engajamento_100';
+    case SeloAciEmDia = 'selo_aci_em_dia';
 
     public function natureza(): NaturezaInstancia
     {
@@ -46,6 +47,7 @@ enum TipoConquista: string
         return in_array($this, [
             self::SeloEntregaAntecipada,
             self::SeloEngajamento100,
+            self::SeloAciEmDia,
         ], true);
     }
 
@@ -64,6 +66,7 @@ enum TipoConquista: string
             self::Esporadico => 'Evento esporádico',
             self::SeloEntregaAntecipada => 'Selo Entrega Antecipada',
             self::SeloEngajamento100 => 'Selo 100% de Engajamento',
+            self::SeloAciEmDia => 'Selo ACI em Dia',
         };
     }
 }

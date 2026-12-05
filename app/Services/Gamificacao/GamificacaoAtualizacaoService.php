@@ -380,6 +380,15 @@ class GamificacaoAtualizacaoService
             TipoConquista::SeloEngajamento100,
             $contexto->percentualEvangelismo >= 100
         );
+
+        $minimoAci = GamificacaoConfiguracaoService::getInt('pilares.aci.minimo_percentual', 80);
+        $this->garantirSelo(
+            $contexto,
+            TipoConquista::SeloAciEmDia,
+            $contexto->natureza === NaturezaInstancia::Sinodal
+                && $contexto->aciComprovanteAceito
+                && $contexto->percentualAci() >= $minimoAci
+        );
     }
 
     private function garantirSelo(ContextoInstancia $contexto, TipoConquista $tipo, bool $deveTer): void

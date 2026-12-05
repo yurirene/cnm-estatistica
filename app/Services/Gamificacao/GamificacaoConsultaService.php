@@ -187,6 +187,7 @@ class GamificacaoConsultaService
         $tiposSelo = [
             TipoConquista::SeloEntregaAntecipada->value,
             TipoConquista::SeloEngajamento100->value,
+            TipoConquista::SeloAciEmDia->value,
         ];
 
         return Conquista::withoutGlobalScopes()

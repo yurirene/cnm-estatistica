@@ -34,6 +34,7 @@ class ContextoInstancia
         public readonly ?Carbon $dataEntregaEstatistica,
         public readonly array $pontosEventosPorTipo,
         public readonly bool $aciMetaAtingida = false,
+        public readonly bool $aciComprovanteAceito = false,
         public readonly string $instanciaNome = '',
     ) {
     }

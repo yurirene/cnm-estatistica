@@ -418,6 +418,7 @@ class GamificacaoAcompanhamentoService
             ->whereIn('tipo', [
                 TipoConquista::SeloEntregaAntecipada->value,
                 TipoConquista::SeloEngajamento100->value,
+                TipoConquista::SeloAciEmDia->value,
             ])
             ->whereNotNull($campo)
             ->get()

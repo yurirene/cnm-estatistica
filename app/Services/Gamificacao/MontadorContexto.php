@@ -63,6 +63,12 @@ class MontadorContexto
             ->where('ano', $ano)
             ->get(['status']);
         $comprovante = $comprovantes->isNotEmpty();
+        $comprovanteAceito = $comprovantes->contains(
+            fn (ComprovanteACI $c) => in_array($c->status, [
+                ComprovanteACI::STATUS_APROVADO,
+                ComprovanteACI::STATUS_META_ATINGIDA,
+            ], true)
+        );
         $metaAtingida = $comprovantes->contains(
             fn (ComprovanteACI $c) => $c->status === ComprovanteACI::STATUS_META_ATINGIDA
         );
@@ -97,6 +103,7 @@ class MontadorContexto
             dataEntregaEstatistica: $this->dataMaioriaEntrega($entregues, $totalFilhos),
             pontosEventosPorTipo: [],
             aciMetaAtingida: $metaAtingida,
+            aciComprovanteAceito: $comprovanteAceito,
             instanciaNome: $sinodal->nome,
         );
     }
