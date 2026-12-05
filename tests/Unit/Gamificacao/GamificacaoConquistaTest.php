@@ -133,6 +133,9 @@ class GamificacaoConquistaTest extends TestCase
         $this->assertFalse(TipoConquista::SeloEngajamento100->ehLancavelManual());
         $this->assertFalse(TipoConquista::SeloAciEmDia->ehLancavelManual());
         $this->assertSame('Selo ACI em Dia', TipoConquista::SeloAciEmDia->label());
+        $this->assertSame('/img/selos/selo-aci-em-dia.png', TipoConquista::SeloAciEmDia->imagem());
+        $this->assertSame('/img/selos/selo-engajamento.png', TipoConquista::SeloEngajamento100->imagem());
+        $this->assertSame('/img/selos/selo-entrega-antecipada.png', TipoConquista::SeloEntregaAntecipada->imagem());
     }
 
     public function test_escritor_libera_gravacao(): void

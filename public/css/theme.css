@@ -542,6 +542,19 @@ a:hover {
     margin-top: 2px;
 }
 
+.league-selos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.game-selo-hero {
+    height: 40px;
+    width: auto;
+    display: inline-block;
+}
+
 .rank-chip .n {
     font-size: 22px;
     font-weight: 800;
@@ -3120,15 +3133,36 @@ body:has(.digesto-busca) .header.bg-gradient-primary {
     font-size: 1.05rem;
 }
 
-.painel-game-ump .game-selo {
+.painel-game-ump .game-selos,
+.game-detalhe .game-selos {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+
+.painel-game-ump .game-selo,
+.game-detalhe .game-selo {
     display: inline-block;
+    height: 36px;
+    width: auto;
+    vertical-align: middle;
+    margin: 1px;
+}
+
+.painel-game-ump .game-selo-texto,
+.game-detalhe .game-selo-texto {
+    height: auto;
     background: #fff0bd;
     border: 1px solid #d79f00;
     border-radius: 4px;
     padding: 0 6px;
     font-size: .78rem;
     font-weight: 700;
-    margin: 1px;
+}
+
+.game-detalhe .game-selo {
+    height: 48px;
 }
 
 .painel-game-ump .game-legenda {

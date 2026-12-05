@@ -15,9 +15,13 @@
                     <div class="league-name">{{ $game->ligaLabel }}</div>
                     <div class="league-sub">{{ $game->sociosAtivos }} sócios ativos · {{ $game->faixaLiga }}</div>
                     @if(!empty($game->selos))
-                        <div class="league-sub mt-1">
+                        <div class="league-selos mt-1">
                             @foreach($game->selos as $selo)
-                                <span class="chip ok" style="margin-right:6px">{{ $selo['label'] }}</span>
+                                @if(!empty($selo['imagem']))
+                                    <img class="game-selo-hero" src="{{ $selo['imagem'] }}" alt="{{ $selo['label'] }}" title="{{ $selo['label'] }}">
+                                @else
+                                    <span class="chip ok" style="margin-right:6px">{{ $selo['label'] }}</span>
+                                @endif
                             @endforeach
                         </div>
                     @endif

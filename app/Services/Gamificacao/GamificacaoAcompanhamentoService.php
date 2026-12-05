@@ -338,6 +338,7 @@ class GamificacaoAcompanhamentoService
                 ->map(fn (array $selo) => [
                     'tipo' => $selo['tipo'],
                     'label' => $selo['label'],
+                    'imagem' => $selo['imagem'],
                 ])
                 ->all();
 
@@ -348,6 +349,7 @@ class GamificacaoAcompanhamentoService
                 array_unshift($selos, [
                     'tipo' => 'podio',
                     'label' => $porAno->get($anoPeriodo)->posicao_liga.'º da Liga',
+                    'imagem' => null,
                 ]);
             }
 
@@ -407,7 +409,7 @@ class GamificacaoAcompanhamentoService
     }
 
     /**
-     * @return Collection<string, Collection<int, array{ano: int, tipo: string, label: string}>>
+     * @return Collection<string, Collection<int, array{ano: int, tipo: string, label: string, imagem: ?string}>>
      */
     private function carregarSelos(NaturezaInstancia $natureza, string $ciclo): Collection
     {
@@ -427,6 +429,7 @@ class GamificacaoAcompanhamentoService
                 'ano' => (int) $selo->ano_referencia,
                 'tipo' => $selo->tipo->value,
                 'label' => $selo->tipo->label(),
+                'imagem' => $selo->tipo->imagem(),
             ]));
     }
 

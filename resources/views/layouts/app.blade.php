@@ -137,7 +137,7 @@
 
     </script>
     @stack('css')
-    <link rel="stylesheet" href="/css/theme.css?v=20261127-game-ump">
+    <link rel="stylesheet" href="/css/theme.css?v=20261205-selos">
 </head>
 
 <body class="{{ $class ?? '' }}">

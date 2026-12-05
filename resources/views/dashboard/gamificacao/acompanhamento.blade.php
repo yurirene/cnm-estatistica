@@ -120,5 +120,5 @@
 @endsection
 
 @push('js')
-<script src="/js/game-ump-acompanhamento.js?v=20261127"></script>
+<script src="/js/game-ump-acompanhamento.js?v=20261205-selos"></script>
 @endpush

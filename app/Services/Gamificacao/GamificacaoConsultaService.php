@@ -203,6 +203,7 @@ class GamificacaoConsultaService
             ->map(fn (Conquista $selo) => [
                 'tipo' => $selo->tipo->value,
                 'label' => $selo->tipo->label(),
+                'imagem' => $selo->tipo->imagem(),
             ])
             ->values()
             ->all();

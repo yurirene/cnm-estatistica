@@ -8,6 +8,13 @@
   const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
+  const htmlSelo = (s) => {
+    const label = esc(s.label);
+    if (s.imagem) {
+      return `<img class="game-selo" src="${esc(s.imagem)}" alt="${label}" title="${label}">`;
+    }
+    return `<span class="game-selo game-selo-texto">${label}</span>`;
+  };
   const dataBr = (iso) => (iso || '').split('-').reverse().join('/');
   const porCento = (v) => `${Math.round(v * 100)}%`;
   const NOME_TIPO = { sinodal: 'Sinodais', federacao: 'Federações' };
@@ -295,9 +302,9 @@
           const pilares = crits.map((c) => (o.pilares || []).find((p) => p.id === c.id) || {
             id: c.id, label: c.label, pontos: 0, situacao: 'pendente', medida: ''
           });
-          const selos = (o.selos || []).map((s) => `<span class="game-selo">${esc(s.label)}</span>`).join('') || '–';
+          const selos = (o.selos || []).map((s) => htmlSelo(s)).join('') || '–';
           corpo += `<tr><td>${o.posicao || '—'}º</td><td class="text-left">${nomeBtn(o)}</td>${pilares.map((p) => `<td>${celula(p)}</td>`).join('')}
-            <td class="game-total">${o.pontos_ano}</td><td>${selos}</td></tr>`;
+            <td class="game-total">${o.pontos_ano}</td><td class="game-selos">${selos}</td></tr>`;
           exportavel.push([o.posicao, o.nome, nomeLiga(o.liga), ...pilares.map((p) => p.pontos), o.pontos_ano, (o.selos || []).map((s) => s.label).join(', ')]);
         });
       });
@@ -355,7 +362,7 @@
         <div class="game-d-total">${emCiclo() ? org.pontos_ciclo : org.pontos_ano}<small>de ${emCiclo() ? maxCiclo : maxAno} pontos${emCiclo() ? ' no ciclo' : ` em ${ano}`}${org.posicao ? `, ${org.posicao}º na liga` : ''} (${(NOME_STATUS[st] || st).toLowerCase()})</small></div>
       </div>
       <div class="game-d-corpo">
-        ${(org.selos || []).length ? `<p>${(org.selos || []).map((s) => `<span class="game-selo">${esc(s.label)}</span>`).join(' ')}</p>` : ''}
+        ${(org.selos || []).length ? `<p class="game-selos">${(org.selos || []).map((s) => htmlSelo(s)).join('')}</p>` : ''}
         <section><h3 class="h5">Critérios de ${ano}</h3>${criteriosHtml}</section>
         <section>
           <h3 class="h5">Caminho até o Congresso Nacional 2030</h3>

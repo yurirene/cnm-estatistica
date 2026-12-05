@@ -69,4 +69,14 @@ enum TipoConquista: string
             self::SeloAciEmDia => 'Selo ACI em Dia',
         };
     }
+
+    public function imagem(): ?string
+    {
+        return match ($this) {
+            self::SeloEntregaAntecipada => '/img/selos/selo-entrega-antecipada.png',
+            self::SeloEngajamento100 => '/img/selos/selo-engajamento.png',
+            self::SeloAciEmDia => '/img/selos/selo-aci-em-dia.png',
+            default => null,
+        };
+    }
 }
