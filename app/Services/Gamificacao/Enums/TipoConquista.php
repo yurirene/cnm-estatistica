@@ -79,4 +79,17 @@ enum TipoConquista: string
             default => null,
         };
     }
+
+    public function descricao(): ?string
+    {
+        $minEstatistica = GamificacaoConfiguracaoService::getInt('pilares.estatistica.minimo_percentual', 80);
+        $minAci = GamificacaoConfiguracaoService::getInt('pilares.aci.minimo_percentual', 80);
+
+        return match ($this) {
+            self::SeloEntregaAntecipada => "Concedido quando ao menos {$minEstatistica}% das UMPs entregam o formulário até o prazo de entrega antecipada.",
+            self::SeloEngajamento100 => 'Concedido quando 100% das UMPs registram programação de evangelismo ou ação social.',
+            self::SeloAciEmDia => "Concedido à sinodal com comprovante de ACI confirmado pela tesouraria e valor informado de pelo menos {$minAci}% do previsto.",
+            default => null,
+        };
+    }
 }

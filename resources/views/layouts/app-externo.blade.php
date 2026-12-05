@@ -140,7 +140,7 @@
             height: 44px !important;
         }
     </style>
-    <link rel="stylesheet" href="/css/theme.css?v=20261205-selos">
+    <link rel="stylesheet" href="/css/theme.css?v=20261205-socios-desempate">
 </head>
 
 <body class="{{ $class ?? '' }}">

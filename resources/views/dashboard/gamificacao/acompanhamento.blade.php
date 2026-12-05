@@ -105,6 +105,7 @@
                         <li><span class="game-ponto pendente">…</span> ainda em prazo</li>
                         <li><span class="game-ponto perdido">0</span> não pontuou</li>
                     </ul>
+                    <div class="game-selos-legenda" id="game-selos-legenda" hidden></div>
                 </div>
             </section>
         </div>
@@ -117,8 +118,9 @@
 </div>
 
 <dialog id="game-detalhe" class="game-detalhe" aria-labelledby="game-detalhe-nome"></dialog>
+<dialog id="game-selo-modal" class="game-selo-modal" aria-label="Visualização do selo"></dialog>
 @endsection
 
 @push('js')
-<script src="/js/game-ump-acompanhamento.js?v=20261205-selos"></script>
+<script src="/js/game-ump-acompanhamento.js?v=20261205-socios-desempate"></script>
 @endpush

@@ -204,6 +204,7 @@ class GamificacaoConsultaService
                 'tipo' => $selo->tipo->value,
                 'label' => $selo->tipo->label(),
                 'imagem' => $selo->tipo->imagem(),
+                'descricao' => $selo->tipo->descricao(),
             ])
             ->values()
             ->all();

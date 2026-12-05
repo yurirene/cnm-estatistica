@@ -8,12 +8,12 @@ use App\Models\Gamificacao\PilarResultado;
 use App\Models\Gamificacao\Placar;
 use App\Services\Estatistica\EstatisticaService;
 use App\Services\Gamificacao\Calculadores\CalculadorFactory;
+use App\Services\Gamificacao\Calculadores\EntregaAntecipadaCalculador;
 use App\Services\Gamificacao\DTOs\ContextoInstancia;
 use App\Services\Gamificacao\DTOs\ResultadoPilar;
 use App\Services\Gamificacao\DTOs\ResultadoPlacar;
 use App\Services\Gamificacao\Enums\NaturezaInstancia;
 use App\Services\Gamificacao\Enums\OrigemAuditoria;
-use App\Services\Gamificacao\Enums\Pilar;
 use App\Services\Gamificacao\Enums\TipoConquista;
 use App\Services\Gamificacao\Guards\EscritorPlacar;
 use App\Services\Gamificacao\Guards\PlacarGuard;
@@ -37,6 +37,7 @@ class GamificacaoAtualizacaoService
         private readonly GamificacaoRankingService $ranking,
         private readonly GamificacaoConfiguracaoService $configuracao,
         private readonly JurisdicaoExercicioResolver $jurisdicao,
+        private readonly EntregaAntecipadaCalculador $entregaAntecipada,
     ) {
     }
 
@@ -222,7 +223,7 @@ class GamificacaoAtualizacaoService
                 ])->save();
 
                 $this->sincronizarPilares($placar, $resultado->pilares());
-                $this->sincronizarSelos($contexto, $resultado);
+                $this->sincronizarSelos($contexto);
                 $this->auditar($placar, $antes, $origem);
 
                 if ($fechandoAgora || ($reabrir && $fechadoEm !== null)) {
@@ -363,16 +364,12 @@ class GamificacaoAtualizacaoService
             ->each(fn (PilarResultado $orfao) => $orfao->delete());
     }
 
-    private function sincronizarSelos(ContextoInstancia $contexto, ResultadoPlacar $resultado): void
+    private function sincronizarSelos(ContextoInstancia $contexto): void
     {
-        $temEntregaAntecipada = $contexto->natureza === NaturezaInstancia::Federacao
-            && collect($resultado->pilares())
-                ->contains(fn (ResultadoPilar $p) => $p->pilar === Pilar::EntregaAntecipada && $p->pontos > 0);
-
         $this->garantirSelo(
             $contexto,
             TipoConquista::SeloEntregaAntecipada,
-            $temEntregaAntecipada
+            $this->entregaAntecipada->calcular($contexto)->pontos > 0
         );
 
         $this->garantirSelo(
