@@ -8,7 +8,7 @@
     <x-formulario.campo-texto
         name="aci[valor]"
         label="Valor repassado"
-        :value="isset($formulario) && !empty($formulario->aci['valor']) ? null : 0"
+        :value="!empty(data_get($formulario, 'aci.valor')) ? null : 0"
         :money="true"
     />
 </div>
