@@ -1,22 +1,22 @@
 <table  width="100%">
     <tr>
         <td>Ensino Fundamental</td>
-        <td align="right"><span class="badge bg-primary ">{{ $formulario->escolaridade['fundamental'] }}</span></td>
+        <td align="right"><span class="badge bg-primary ">{{ data_get($formulario, 'escolaridade.fundamental', 0) }}</span></td>
     </tr>
     <tr>
         <td>Ensino Médio</td>
-        <td align="right"><span class="badge bg-primary">{{ $formulario->escolaridade['medio'] }}</span></td>
+        <td align="right"><span class="badge bg-primary">{{ data_get($formulario, 'escolaridade.medio', 0) }}</span></td>
     </tr>
     <tr>
         <td>Ensino Técnico</td>
-        <td align="right"><span class="badge bg-primary">{{ $formulario->escolaridade['tecnico'] }}</span></td>
+        <td align="right"><span class="badge bg-primary">{{ data_get($formulario, 'escolaridade.tecnico', 0) }}</span></td>
     </tr>
     <tr>
         <td>Ensino Superior</td>
-        <td align="right"><span class="badge bg-primary">{{ $formulario->escolaridade['superior'] }}</span></td>
+        <td align="right"><span class="badge bg-primary">{{ data_get($formulario, 'escolaridade.superior', 0) }}</span></td>
     </tr>
     <tr>
         <td>Pós-Graduação</td>
-        <td align="right"><span class="badge bg-primary">{{ $formulario->escolaridade['pos'] }}</span></td>
+        <td align="right"><span class="badge bg-primary">{{ data_get($formulario, 'escolaridade.pos', 0) }}</span></td>
     </tr>
 </table>
