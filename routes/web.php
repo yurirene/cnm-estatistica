@@ -47,12 +47,14 @@ Route::get('/game-ump/dados', [GamificacaoAcompanhamentoController::class, 'dado
 Route::get('/congresso', [App\Http\Controllers\HomeController::class, 'congresso'])
     ->name('congresso');
 
-Route::get('/coletor-dados/acessar', [ColetorDadosController::class, 'login'])
-    ->name('coletor-dados.login');
-Route::get('/coletor-dados', [ColetorDadosController::class, 'externo'])
-    ->name('coletor-dados.externo');
-Route::post('/coletor-dados/responder/{id}', [ColetorDadosController::class, 'responder'])
-    ->name('coletor-dados.responder');
+Route::middleware('throttle:coletor-dados')->group(function () {
+    Route::get('/coletor-dados/acessar', [ColetorDadosController::class, 'login'])
+        ->name('coletor-dados.login');
+    Route::get('/coletor-dados', [ColetorDadosController::class, 'externo'])
+        ->name('coletor-dados.externo');
+    Route::post('/coletor-dados/responder/{id}', [ColetorDadosController::class, 'responder'])
+        ->name('coletor-dados.responder');
+});
 
 Route::group(['prefix' => 'site'], function () {
     Route::get('/{sigla}', [SiteController::class, 'show'])
