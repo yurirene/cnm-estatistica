@@ -110,10 +110,16 @@ class ColetorDadosController extends Controller
 
     public function externo(Request $request)
     {
+
+        $request->validate([
+            'codigo' => 'required|uuid|exists:coletor_dados,id',
+        ], [
+            'codigo.required' => 'O código do formulário é obrigatório.',
+            'codigo.uuid' => 'O formato do código não é válido.',
+            'codigo.exists' => 'O código de acesso não existe.',
+        ]);
+
         try {
-            $request->validate([
-                'codigo' => 'required'
-            ]);
 
             $dados = ColetorDadosService::carregar($request->codigo);
 

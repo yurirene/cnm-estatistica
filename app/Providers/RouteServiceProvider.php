@@ -68,5 +68,9 @@ class RouteServiceProvider extends ServiceProvider
                 Limit::perMinute(20)->by($request->ip()),
             ];
         });
+
+        RateLimiter::for('coletor-dados', function (Request $request) {
+            return Limit::perMinute(10)->by($request->ip());
+        });
     }
 }
