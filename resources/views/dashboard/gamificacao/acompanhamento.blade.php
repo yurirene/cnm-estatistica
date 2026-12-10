@@ -19,9 +19,15 @@
                             {{ $painel['titulo'] }}
                         </h1>
                         <p class="text-white mb-2" style="opacity: .92;">{{ $painel['subtitulo'] }}</p>
-                        <p class="text-white mb-0" style="opacity: .8; font-size: .95rem;">
+                        <p class="text-white mb-2" style="opacity: .8; font-size: .95rem;">
                             Ciclo {{ $painel['ciclo'] }}
                         </p>
+                        <a href="https://drive.google.com/file/d/18qF1SBXUKH36PZ0wLCbjmtfEWUVDavoU/view?usp=drive_link"
+                           class="btn btn-sm btn-white mt-1"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            Acesse o Edital
+                        </a>
                     </div>
                 </div>
             </div>
