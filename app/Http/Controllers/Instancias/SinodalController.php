@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Instancias;
 
 use App\DataTables\Instancias\SinodalDataTable;
+use App\Http\Controllers\Concerns\AssertsInstanciaOwnership;
 use App\Http\Controllers\Concerns\RespondsWithFlash;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreSinodalRequest;
@@ -17,6 +18,7 @@ use Throwable;
 
 class SinodalController extends Controller
 {
+    use AssertsInstanciaOwnership;
     use RespondsWithFlash;
 
     public function index(SinodalDataTable $dataTable)
@@ -45,6 +47,8 @@ class SinodalController extends Controller
 
     public function show(Sinodal $sinodal)
     {
+        $this->assertCanManageSinodal($sinodal);
+
         return view('dashboard.sinodais.show', [
             'federacoes' => SinodalService::getInformacoesFederacoesShow($sinodal),
             'informacoes' => SinodalService::getInformacoesOrganizacao($sinodal),
@@ -56,6 +60,8 @@ class SinodalController extends Controller
 
     public function edit(Sinodal $sinodal)
     {
+        $this->assertCanManageSinodal($sinodal);
+
         $estados = SinodalService::getEstados();
         return view('dashboard.sinodais.form', [
             'sinodal' => $sinodal,
@@ -67,6 +73,8 @@ class SinodalController extends Controller
 
     public function update(Sinodal $sinodal, UpdateSinodalRequest $request): RedirectResponse
     {
+        $this->assertCanManageSinodal($sinodal);
+
         try {
             SinodalService::update($sinodal, $request);
 
@@ -78,6 +86,8 @@ class SinodalController extends Controller
 
     public function updateInfo(Sinodal $sinodal, UpdateSinodalInfoRequest $request): RedirectResponse
     {
+        $this->assertCanManageSinodal($sinodal);
+
         try {
             SinodalService::updateInfo($sinodal, $request);
 
@@ -89,6 +99,8 @@ class SinodalController extends Controller
 
     public function delete(Sinodal $sinodal): RedirectResponse
     {
+        $this->assertCanManageSinodal($sinodal);
+
         try {
             SinodalService::delete($sinodal);
 

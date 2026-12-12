@@ -158,4 +158,17 @@ trait CreatesUsersAndRoles
 
         return compact('sinodal', 'federacao', 'local', 'user');
     }
+
+    protected function createFederacaoUser(array $permissionSlugs = []): array
+    {
+        $sinodal = $this->createSinodal();
+        $federacao = $this->createFederacao($sinodal);
+        $user = $this->createUserWithRole(User::ROLE_FEDERACAO, [
+            'sinodal_id' => $sinodal->id,
+            'federacao_id' => $federacao->id,
+            'regiao_id' => $sinodal->regiao_id,
+        ], $permissionSlugs);
+
+        return compact('sinodal', 'federacao', 'user');
+    }
 }
