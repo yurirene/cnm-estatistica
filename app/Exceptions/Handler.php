@@ -5,7 +5,10 @@ namespace App\Exceptions;
 use App\Services\LogErroService;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Support\Facades\Log;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -21,6 +24,8 @@ class Handler extends ExceptionHandler
         \Illuminate\Validation\ValidationException::class,
         \Illuminate\Session\TokenMismatchException::class,
         NotFoundHttpException::class,
+        MethodNotAllowedHttpException::class,
+        TooManyRequestsHttpException::class,
         DomainException::class,
     ];
 
@@ -63,29 +68,44 @@ class Handler extends ExceptionHandler
     public function render($request, Throwable $exception)
     {
         try {
-            if (
-                app()->isLocal()
-                || in_array(get_class($exception), $this->dontReport, true)
-            ) {
-                return parent::render($request, $exception);
+            if ($this->deveRegistrarErro($exception)) {
+                LogErroService::registrar([
+                    'message' => $exception->getMessage(),
+                    'line' => $exception->getLine(),
+                    'file' => $exception->getFile(),
+                    'metodo' => $request->method(),
+                    'tipo_erro' => get_class($exception),
+                    'IP' => $request->ip(),
+                    'uri' => $request->fullUrl(),
+                    'body' => json_encode($request->except($this->dontFlash)),
+                    'trace' => $exception->getTraceAsString(),
+                ]);
             }
-
-            LogErroService::registrar([
-                'message' => $exception->getMessage(),
-                'line' => $exception->getLine(),
-                'file' => $exception->getFile(),
-                'metodo' => $request->method(),
-                'tipo_erro' => get_class($exception),
-                'IP' => $request->ip(),
-                'uri' => $request->fullUrl(),
-                'body' => json_encode($request->except($this->dontFlash)),
-                'trace' => $exception->getTraceAsString(),
-            ]);
         } catch (Throwable $e) {
             Log::error($e->getMessage());
             Log::error($e->getTraceAsString());
         }
 
         return parent::render($request, $exception);
+    }
+
+    /**
+     * Evita Telegram/log de ruído: 4xx de cliente, crawlers em método errado, validação etc.
+     */
+    protected function deveRegistrarErro(Throwable $exception): bool
+    {
+        if (app()->isLocal()) {
+            return false;
+        }
+
+        if ($this->shouldntReport($exception)) {
+            return false;
+        }
+
+        if ($exception instanceof HttpExceptionInterface && $exception->getStatusCode() < 500) {
+            return false;
+        }
+
+        return true;
     }
 }

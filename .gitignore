@@ -20,3 +20,4 @@ yarn-error.log
 .htaccess
 /storage/app/dumps/*
 !/storage/app/dumps/.gitignore
+.agents

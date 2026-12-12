@@ -61,12 +61,13 @@ class SiteController extends Controller
 
     public function show($sigla)
     {
-        try {
-            $sinodal = Sinodal::where('sigla', $sigla)->first();
+        $sinodal = Sinodal::where('sigla', $sigla)->first();
 
-            if (!$sinodal) {
-                return abort(410, 'A sinodal não encontrada ou não tem essa funcionalidade habilitada');
-            }
+        if (!$sinodal) {
+            abort(410, 'A sinodal não encontrada ou não tem essa funcionalidade habilitada');
+        }
+
+        try {
             $site = $sinodal->site;
             $variaveis = SiteService::montar($sinodal, $site->configuracoes);
             return view("sites.modelo_{$site->modelo_id}", $variaveis);
