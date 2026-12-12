@@ -1,2 +1,11 @@
 User-agent: *
-Disallow:
+Disallow: /logout
+Disallow: /login
+Disallow: /password
+Disallow: /dashboard
+Disallow: /coletor-dados
+Disallow: /digesto
+Allow: /game-ump
+Allow: /estatistica
+Allow: /planejamento-estrategico
+Allow: /congresso

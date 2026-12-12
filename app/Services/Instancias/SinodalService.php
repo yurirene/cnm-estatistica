@@ -74,7 +74,7 @@ class SinodalService
             ]);
 
             if ($request->has('email_usuario')) {
-                $usuario = UserService::usuarioVinculado($request, $sinodal, 'sinodal', 'sinodais');
+                $usuario = UserService::usuarioVinculado($request, $sinodal, 'sinodal', 'sinodal_id');
                 if ($request->has('resetar_senha')) {
                     UserService::resetarSenha($usuario);
                 }

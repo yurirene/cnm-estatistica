@@ -24,7 +24,10 @@ use Illuminate\Support\Facades\Route;
 
 Auth::routes(['register' => false]);
 
-
+// Crawlers costumam bater GET em /logout (rota só aceita POST). Evita 405 e ruído no Telegram.
+Route::get('/logout', function () {
+    return redirect()->route('login');
+});
 
 Route::get('/', [App\Http\Controllers\HomeController::class, 'index'])
     ->name('home');
