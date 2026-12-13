@@ -7,9 +7,79 @@ use App\Models\CongressoNacional\DelegadoCongressoNacional;
 use App\Models\Federacao;
 use App\Models\Local;
 use App\Models\Sinodal;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 
 class SicomService
 {
+    /**
+     * Autentica usuário da plataforma para o SICOM (apenas sinodal/federação).
+     * Em sucesso, devolve um JWT de handoff de curta duração (sem reenviar a senha).
+     *
+     * @return array{ok: bool, status: int, message?: string, data?: array{token: string}}
+     */
+    public static function autenticar(string $email, string $password): array
+    {
+        $user = User::query()
+            ->where('email', $email)
+            ->where('status', true)
+            ->first();
+
+        if (!$user || !Hash::check($password, $user->password)) {
+            return [
+                'ok' => false,
+                'status' => 401,
+                'message' => 'Credenciais inválidas',
+            ];
+        }
+
+        if ($user->must_change_password) {
+            return [
+                'ok' => false,
+                'status' => 403,
+                'message' => 'É necessário trocar a senha na Plataforma UMP antes de acessar o SICOM',
+            ];
+        }
+
+        $roleName = $user->role->name ?? null;
+        $isSinodal = $roleName === User::ROLE_SINODAL;
+        $isFederacao = $roleName === User::ROLE_FEDERACAO;
+
+        if (!$isSinodal && !$isFederacao) {
+            return [
+                'ok' => false,
+                'status' => 403,
+                'message' => 'Perfil não autorizado para o SICOM',
+            ];
+        }
+
+        $tenantId = $isSinodal ? $user->sinodal_id : $user->federacao_id;
+
+        if (empty($tenantId)) {
+            return [
+                'ok' => false,
+                'status' => 422,
+                'message' => 'Usuário sem instância vinculada',
+            ];
+        }
+
+        $token = SicomJwtService::emitir([
+            'sub' => (string) $user->id,
+            'email' => $user->email,
+            'name' => $user->name,
+            'tenant_id' => (string) $tenantId,
+            'sinodal' => $isSinodal,
+        ]);
+
+        return [
+            'ok' => true,
+            'status' => 200,
+            'data' => [
+                'token' => $token,
+            ],
+        ];
+    }
+
     public static function getFederacoes($sinodalId)
     {
         $federacoes = Federacao::where('status', true)
