@@ -100,8 +100,19 @@
     });
 
     const ROUTE_APENAS_SALVAR = "{{ route('dashboard.formularios-sinodais.apenas-salvar') }}"
+    $('#formulario-estatistico-form').on('submit', function() {
+        var $form = $(this);
+        if ($form.data('enviando')) {
+            return false;
+        }
+        $form.data('enviando', true);
+        $form.find('button, input[type="submit"]').prop('disabled', true);
+    });
     $('#apenas-salvar').on('click', function () {
         let form = $(this).parents('form:first');
+        if ($(form).data('enviando')) {
+            return;
+        }
         $(form).attr('action', ROUTE_APENAS_SALVAR);
         $(form).submit();
     })

@@ -20,10 +20,14 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 });
 
 Route::middleware('api-token-sicom')->group(function () {
+    Route::post('/sicom/login', [SicomController::class, 'login'])
+        ->middleware('throttle:login');
     Route::get('/validar-token/{token}', [SicomController::class, 'validarToken']);
     Route::get('/is-sinodal/{token}', [SicomController::class, 'isSinodal']);
     Route::get('/federacoes/{sinodalId}', [SicomController::class, 'getFederacoes']);
     Route::get('/federacoes/{federacaoId}/umps-locais', [SicomController::class, 'getUmpsLocais']);
+    Route::get('/relatorios/federacao/{federacaoId}/export', [SicomController::class, 'exportarRelatorioFederacao']);
+    Route::get('/relatorios/local/{localId}/export', [SicomController::class, 'exportarRelatorioLocal']);
 });
 
 Route::middleware('api-token-executiva')->group(function () {

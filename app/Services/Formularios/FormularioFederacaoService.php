@@ -67,10 +67,11 @@ class FormularioFederacaoService
             $estrutura = array_map(function($item) {
                 return intval($item);
             }, $request->estrutura ?? []);
-            $formulario = FormularioFederacao::updateOrCreate(
+            $formulario = SalvarFormularioUnicoService::salvar(
+                FormularioFederacao::class,
                 [
                     'ano_referencia' => $anoReferencia,
-                    'federacao_id' => $request->federacao_id
+                    'federacao_id' => $request->federacao_id,
                 ],
                 [
                     'perfil' => $totalizador['perfil'],
@@ -82,8 +83,6 @@ class FormularioFederacaoService
                     'discipulado' => $totalizador['discipulado'],
                     'organizacao' => $organizacao,
                     'aci' => $request->aci,
-                    'ano_referencia' => $anoReferencia,
-                    'federacao_id' => $request->federacao_id,
                     'estrutura' => $estrutura,
                     'status' => $apenasSalvar
                         ? EstatisticaService::FORMULARIO_RESPOSTA_PARCIAL

@@ -13,6 +13,13 @@
         let val = link.replace(':id', $('#ano option:selected').text());
         $('#link_export').attr('href', val);
     })
+    $('#formulario-estatistico-form').on('submit', function() {
+        var $btn = $('#fe-submit');
+        if ($btn.prop('disabled')) {
+            return false;
+        }
+        $btn.prop('disabled', true);
+    });
     $('#visualizar').on('click', function() {
         $('#formulario_ump').hide();
         $.ajax({

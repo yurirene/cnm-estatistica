@@ -252,7 +252,7 @@
     </script>
     @endif
 
-    @if($errors->any())
+    @if(isset($errors) && $errors->any())
         @foreach($errors->all() as $error)
         <script>
             iziToast.show({

@@ -4,9 +4,33 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Services\Api\SicomService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class SicomController extends Controller
 {
+    public function login(Request $request): JsonResponse
+    {
+        $credentials = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
+        ]);
+
+        $result = SicomService::autenticar(
+            $credentials['email'],
+            $credentials['password']
+        );
+
+        if (!$result['ok']) {
+            return response()->json(
+                ['message' => $result['message']],
+                $result['status']
+            );
+        }
+
+        return response()->json($result['data']);
+    }
+
     public function validarToken($token)
     {
         if (!SicomService::validarToken($token)) {
@@ -41,6 +65,20 @@ class SicomController extends Controller
         }
 
         return response()->json(SicomService::getUmpsLocais($federacaoId));
+    }
+
+    public function exportarRelatorioFederacao(string $federacaoId)
+    {
+        if (! SicomService::validarTokenFederacao($federacaoId)) {
+            return response()->json(['message' => 'Token de acesso inválido'], 400);
+        }
+
+        return SicomService::exportarRelatorioFederacao($federacaoId);
+    }
+
+    public function exportarRelatorioLocal(string $localId)
+    {
+        return SicomService::exportarRelatorioLocal($localId);
     }
 
     public function getSinodais()

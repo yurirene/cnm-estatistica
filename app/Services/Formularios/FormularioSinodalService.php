@@ -18,6 +18,7 @@ use App\Services\LogErroService;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class FormularioSinodalService
 {
@@ -33,6 +34,7 @@ class FormularioSinodalService
      */
     public static function store(Request $request, bool $apenasSalvar = false)
     {
+        DB::beginTransaction();
         try {
 
             // VALIDAÇÃO
@@ -61,10 +63,11 @@ class FormularioSinodalService
 
             $totalizador = TotalizadorFormularioSinodalService::totalizador($request->sinodal_id);
 
-            $formulario = FormularioSinodal::updateOrCreate(
+            $formulario = SalvarFormularioUnicoService::salvar(
+                FormularioSinodal::class,
                 [
                     'ano_referencia' => $anoReferencia,
-                    'sinodal_id' => $request->sinodal_id
+                    'sinodal_id' => $request->sinodal_id,
                 ],
                 [
                     'perfil' => $totalizador['perfil'],
@@ -78,8 +81,6 @@ class FormularioSinodalService
                     'discipulado' => $totalizador['discipulado'],
                     'organizacao' => $organizacao,
                     'aci' => $request->aci,
-                    'ano_referencia' => $anoReferencia,
-                    'sinodal_id' => $request->sinodal_id,
                     'status' => $apenasSalvar
                         ? EstatisticaService::FORMULARIO_RESPOSTA_PARCIAL
                         : EstatisticaService::FORMULARIO_ENTREGUE
@@ -90,10 +91,12 @@ class FormularioSinodalService
                 self::registrarEnvio($formulario);
             }
 
+            DB::commit();
             AtualizarEstatisticaGeralJob::dispatch();
             GamificacaoHook::aposFormularioSinodal($request->sinodal_id);
             EstatisticaInteligenteHook::aposFormularioSinodal($request->sinodal_id);
         } catch (\Throwable $th) {
+            DB::rollBack();
             LogErroService::registrar([
                 'message' => $th->getMessage(),
                 'line' => $th->getLine(),

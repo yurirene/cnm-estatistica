@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Instancias;
 
 use App\DataTables\Instancias\FederacaoDataTable;
+use App\Http\Controllers\Concerns\AssertsInstanciaOwnership;
 use App\Http\Controllers\Concerns\RespondsWithFlash;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreFederacaoRequest;
@@ -16,6 +17,7 @@ use Throwable;
 
 class FederacaoController extends Controller
 {
+    use AssertsInstanciaOwnership;
     use RespondsWithFlash;
 
     public function index(FederacaoDataTable $dataTable)
@@ -36,6 +38,9 @@ class FederacaoController extends Controller
     public function store(StoreFederacaoRequest $request): RedirectResponse
     {
         try {
+            $request->merge([
+                'sinodal_id' => $this->resolveSinodalIdForFederacao($request->input('sinodal_id')),
+            ]);
             FederacaoService::store($request);
 
             return $this->successRedirect('dashboard.federacoes.index');
@@ -46,6 +51,8 @@ class FederacaoController extends Controller
 
     public function show(Federacao $federacao)
     {
+        $this->assertCanManageFederacao($federacao);
+
         return view('dashboard.federacoes.show', [
             'umps' => FederacaoService::getInformacoesLocaisShow($federacao),
             'informacoes' => FederacaoService::getInformacoesFederacaoOrganizacao($federacao),
@@ -57,6 +64,8 @@ class FederacaoController extends Controller
 
     public function edit(Federacao $federacao)
     {
+        $this->assertCanManageFederacao($federacao);
+
         $estados = FederacaoService::getEstados();
         $sinodais = FederacaoService::getSinodal();
         return view('dashboard.federacoes.form', [
@@ -68,7 +77,12 @@ class FederacaoController extends Controller
 
     public function update(Federacao $federacao, UpdateFederacaoRequest $request): RedirectResponse
     {
+        $this->assertCanManageFederacao($federacao);
+
         try {
+            $request->merge([
+                'sinodal_id' => $this->resolveSinodalIdForFederacao($request->input('sinodal_id')),
+            ]);
             FederacaoService::update($federacao, $request);
 
             return $this->successRedirect('dashboard.federacoes.index');
@@ -79,6 +93,8 @@ class FederacaoController extends Controller
 
     public function updateInfo(Federacao $federacao, UpdateFederacaoInfoRequest $request): RedirectResponse
     {
+        $this->assertCanManageFederacao($federacao);
+
         try {
             FederacaoService::updateInfo($federacao, $request);
 
@@ -90,6 +106,8 @@ class FederacaoController extends Controller
 
     public function delete(Federacao $federacao): RedirectResponse
     {
+        $this->assertCanManageFederacao($federacao);
+
         try {
             FederacaoService::delete($federacao);
 

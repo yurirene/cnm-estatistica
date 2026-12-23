@@ -32,6 +32,8 @@ return [
 
     'sicom' => [
         'api_token' => env('SICOM_API_TOKEN'),
+        'jwt_secret' => env('SICOM_JWT_SECRET'),
+        'jwt_ttl' => (int) env('SICOM_JWT_TTL', 120),
     ],
 
     'executiva' => [
