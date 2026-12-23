@@ -19,18 +19,16 @@ class AtualizarAutomaticamenteFormulariosService
         try {
             $local = $model->local;
             $anoReferencia = EstatisticaService::getAnoReferencia();
-            $formularioFederacao = FormularioFederacao::where('federacao_id', $local->federacao_id)
-                ->where('ano_referencia', $anoReferencia)
-                ->get();
-            if ($formularioFederacao->isEmpty()) {
-                $formularioFederacao = FormularioFederacao::create([
+            $formularioFederacao = SalvarFormularioUnicoService::obterOuCriar(
+                FormularioFederacao::class,
+                [
                     'federacao_id' => $local->federacao_id,
                     'ano_referencia' => $anoReferencia,
-                    'status' => EstatisticaService::FORMULARIO_NAO_RESPONDIDO
-                ]);
-            } else {
-                $formularioFederacao = $formularioFederacao->first();
-            }
+                ],
+                [
+                    'status' => EstatisticaService::FORMULARIO_NAO_RESPONDIDO,
+                ]
+            );
             $totalizador = FormularioFederacaoService::totalizador($local->federacao_id);
             $formularioFederacao->update([
                 'perfil' => $totalizador['perfil'],
@@ -59,19 +57,16 @@ class AtualizarAutomaticamenteFormulariosService
 
             $federacao = $model->federacao;
             $anoReferencia = EstatisticaService::getAnoReferencia();
-            $formularioSinodal = FormularioSinodal::where('sinodal_id', $federacao->sinodal_id)
-                ->where('ano_referencia', $anoReferencia)
-                ->get();
-
-            if ($formularioSinodal->isEmpty()) {
-                $formularioSinodal = FormularioSinodal::create([
+            $formularioSinodal = SalvarFormularioUnicoService::obterOuCriar(
+                FormularioSinodal::class,
+                [
                     'sinodal_id' => $federacao->sinodal_id,
                     'ano_referencia' => $anoReferencia,
-                    'status' => EstatisticaService::FORMULARIO_NAO_RESPONDIDO
-                ]);
-            } else {
-                $formularioSinodal = $formularioSinodal->first();
-            }
+                ],
+                [
+                    'status' => EstatisticaService::FORMULARIO_NAO_RESPONDIDO,
+                ]
+            );
 
             $totalizador = TotalizadorFormularioSinodalService::totalizador($federacao->sinodal_id);
             $formularioSinodal->update([

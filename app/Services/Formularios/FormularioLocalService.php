@@ -50,10 +50,11 @@ class FormularioLocalService
             $organizacao = CamposFormularioService::mapearInteiros($request->organizacao);
 
             $anoReferencia = EstatisticaService::getAnoReferencia();
-            $formulario = FormularioLocal::updateOrCreate(
+            $formulario = SalvarFormularioUnicoService::salvar(
+                FormularioLocal::class,
                 [
                     'ano_referencia' => $anoReferencia,
-                    'local_id' => $request->local_id
+                    'local_id' => $request->local_id,
                 ],
                 [
                     'perfil' => $perfil,
@@ -64,8 +65,6 @@ class FormularioLocalService
                     'discipulado' => $discipulado,
                     'organizacao' => $organizacao,
                     'aci' => $request->aci,
-                    'ano_referencia' => $anoReferencia,
-                    'local_id' => $request->local_id,
                     'campo_extra_sinodal' => FormularioComplementarService::tratarRespostasComplementaresSinodal(
                         $request->all(),
                         $request->local_id

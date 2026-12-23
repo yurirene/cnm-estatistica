@@ -50,7 +50,7 @@
         <div class="col-xl-12 mt-3">
             @include('dashboard.index.gamificacao.tabela-entrega', [
                 'game' => $game,
-                'colunaNome' => 'UMP Local',
+                'colunaNome' => 'UMP Loscal',
             ])
         </div>
     </div>
@@ -131,6 +131,7 @@
                 {data: 'nome'},
                 {
                     render: function (data, type, result) {
+                    console.log(result);
                         return `<span class="badge bg-${result.entregue == 1 ? 'success' : 'danger'}">
                             ${result.entregue == 1 ? 'Entregue' : 'Pendente'}
                         </span>`;

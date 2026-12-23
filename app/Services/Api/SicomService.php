@@ -8,7 +8,11 @@ use App\Models\Federacao;
 use App\Models\Local;
 use App\Models\Sinodal;
 use App\Models\User;
+use App\Services\Estatistica\EstatisticaService;
+use App\Services\Formularios\FormularioFederacaoService;
+use App\Services\Formularios\FormularioLocalService;
 use Illuminate\Support\Facades\Hash;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class SicomService
 {
@@ -82,14 +86,26 @@ class SicomService
 
     public static function getFederacoes($sinodalId)
     {
+        $anoReferencia = EstatisticaService::getAnoReferencia();
+
         $federacoes = Federacao::where('status', true)
             ->where('sinodal_id', $sinodalId)
+            ->with(['relatorios' => function ($query) use ($anoReferencia) {
+                $query->where('ano_referencia', $anoReferencia);
+            }])
             ->get()
-            ->map(function($federacao) {
+            ->map(function ($federacao) use ($anoReferencia) {
+                $relatorio = $federacao->relatorios->first();
+
                 return [
                     'id' => $federacao->id,
                     'nome' => $federacao->nome,
-                    'sigla' => $federacao->sigla
+                    'sigla' => $federacao->sigla,
+                    'tipo' => 'federacao',
+                    'relatorio_ano' => $anoReferencia,
+                    'relatorio_status' => $relatorio
+                        ? (int) $relatorio->status
+                        : EstatisticaService::FORMULARIO_NAO_RESPONDIDO,
                 ];
             });
 
@@ -98,17 +114,69 @@ class SicomService
 
     public static function getUmpsLocais($federacaoId)
     {
+        $anoReferencia = EstatisticaService::getAnoReferencia();
+
         $umpsLocais = Local::where('status', true)
             ->where('federacao_id', $federacaoId)
+            ->with(['relatorios' => function ($query) use ($anoReferencia) {
+                $query->where('ano_referencia', $anoReferencia);
+            }])
             ->get()
-            ->map(function($umpsLocal) {
+            ->map(function ($umpsLocal) use ($anoReferencia) {
+                $relatorio = $umpsLocal->relatorios->first();
+
                 return [
                     'id' => $umpsLocal->id,
                     'nome' => $umpsLocal->nome,
+                    'tipo' => 'local',
+                    'relatorio_ano' => $anoReferencia,
+                    // Local não tem coluna status: existência do formulário = entregue
+                    'relatorio_status' => $relatorio
+                        ? EstatisticaService::FORMULARIO_ENTREGUE
+                        : EstatisticaService::FORMULARIO_NAO_RESPONDIDO,
                 ];
             });
 
         return $umpsLocais;
+    }
+
+    public static function exportarRelatorioFederacao(string $federacaoId)
+    {
+        $formulario = FormularioFederacaoService::getFormularioDaFederacao($federacaoId);
+
+        if (! $formulario || (int) $formulario->status !== EstatisticaService::FORMULARIO_ENTREGUE) {
+            throw new NotFoundHttpException('Relatório estatístico não encontrado ou não entregue.');
+        }
+
+        self::shareExportViewDefaults();
+
+        return view('dashboard.formularios.federacao.export', [
+            'formulario' => $formulario,
+        ]);
+    }
+
+    public static function exportarRelatorioLocal(string $localId)
+    {
+        $formulario = FormularioLocalService::getFormularioLocal($localId);
+
+        if (! $formulario) {
+            throw new NotFoundHttpException('Relatório estatístico não encontrado ou não entregue.');
+        }
+
+        self::shareExportViewDefaults();
+
+        return view('dashboard.formularios.local.export', [
+            'formulario' => $formulario,
+        ]);
+    }
+
+    /**
+     * Views de export usam layout web que espera $errors da sessão.
+     * Na API isso não existe — compartilhamos um bag vazio.
+     */
+    private static function shareExportViewDefaults(): void
+    {
+        view()->share('errors', new \Illuminate\Support\ViewErrorBag());
     }
 
     public static function validarTokenSinodal($sinodalId)

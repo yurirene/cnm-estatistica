@@ -67,6 +67,20 @@ class SicomController extends Controller
         return response()->json(SicomService::getUmpsLocais($federacaoId));
     }
 
+    public function exportarRelatorioFederacao(string $federacaoId)
+    {
+        if (! SicomService::validarTokenFederacao($federacaoId)) {
+            return response()->json(['message' => 'Token de acesso inválido'], 400);
+        }
+
+        return SicomService::exportarRelatorioFederacao($federacaoId);
+    }
+
+    public function exportarRelatorioLocal(string $localId)
+    {
+        return SicomService::exportarRelatorioLocal($localId);
+    }
+
     public function getSinodais()
     {
         return response()->json(SicomService::getSinodais());
