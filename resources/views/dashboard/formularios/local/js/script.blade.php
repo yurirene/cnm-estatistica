@@ -2,16 +2,16 @@
     $(document).ready(function() {
         let link = "{{ route('dashboard.formularios-locais.export', ':id') }}";
         let val = link.replace(':id', $('#ano option:selected').text());
-        $('#link_export').attr('href', val);
+        $('.js-link-export').attr('href', val);
     })
-    $('#responder').on('click', function() {
+    $('.js-responder').on('click', function() {
         $('#formulario_ump').show();
         $('#resumo-card').hide();
     });
     $('#ano').on('change', function() {
         let link = "{{ route('dashboard.formularios-locais.export', ':id') }}";
         let val = link.replace(':id', $('#ano option:selected').text());
-        $('#link_export').attr('href', val);
+        $('.js-link-export').attr('href', val);
     })
     $('#formulario-estatistico-form').on('submit', function() {
         var $btn = $('#fe-submit');
@@ -20,7 +20,7 @@
         }
         $btn.prop('disabled', true);
     });
-    $('#visualizar').on('click', function() {
+    $('.js-visualizar').on('click', function() {
         $('#formulario_ump').hide();
         $.ajax({
             type: "POST",

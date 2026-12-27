@@ -63,7 +63,7 @@
                 <div class="card-body">
                     <div class="row">
                         <div class="col">
-                            <div class="form-inline">
+                            <div class="form-inline fe-acoes-toolbar">
                                 @if(count($anos) > 0)
                                 <div class="form-group mb-2">
                                     {!! Form::label('Ano') !!}
@@ -74,21 +74,51 @@
                                         ['class' => 'form-control ml-1', 'id' => 'ano']
                                     ) !!}
                                 </div>
-                                <button type="button" id="visualizar" class="btn btn-primary mb-2 ml-3">
-                                    Visualizar
-                                </button>
-                                <a href="#" id="link_export" target="_blank" class="btn btn-primary mb-2 ml-1">
-                                    Exportar
-                                </a>
+                                <div class="d-none d-md-flex align-items-center">
+                                    <button type="button" id="visualizar" class="btn btn-primary mb-2 ml-3 js-visualizar">
+                                        Visualizar
+                                    </button>
+                                    <a href="#" id="link_export" target="_blank" class="btn btn-primary mb-2 ml-1 js-link-export">
+                                        Exportar
+                                    </a>
+                                </div>
                                 @endif
                                 @if($coleta)
-                                    <button type="button" id="responder" class="btn btn-primary mb-2 ml-1">
-                                        <span>Responder</span>
-                                        <span class="badge blob bg-danger">{{$ano_referencia}}</span>
+                                    <div class="d-none d-md-flex align-items-center">
+                                        <button type="button" id="responder" class="btn btn-primary mb-2 ml-1 js-responder">
+                                            <span>Responder</span>
+                                            <span class="badge blob bg-danger">{{$ano_referencia}}</span>
+                                        </button>
+                                        <a href="{{ route('dashboard.coletor-dados.index') }}" id="coleta-dados" class="btn btn-primary mb-2 ml-1">
+                                            <span class="text-white">Coletor de Dados</span>
+                                        </a>
+                                    </div>
+                                @endif
+                                @if(count($anos) > 0 || $coleta)
+                                <div class="dropdown d-md-none mb-2 ms-3">
+                                    <button class="btn btn-primary dropdown-toggle" type="button" id="fe-acoes-mobile" data-bs-toggle="dropdown" aria-expanded="false">
+                                        Ações
                                     </button>
-                                    <a href="{{ route('dashboard.coletor-dados.index') }}" id="coleta-dados" class="btn btn-primary mb-2 ml-1">
-                                        <span class="text-white">Coletor de Dados</span>
-                                    </a>
+                                    <div class="dropdown-menu" aria-labelledby="fe-acoes-mobile">
+                                        @if(count($anos) > 0)
+                                        <button type="button" class="dropdown-item js-visualizar">
+                                            Visualizar
+                                        </button>
+                                        <a href="#" target="_blank" class="dropdown-item js-link-export">
+                                            Exportar
+                                        </a>
+                                        @endif
+                                        @if($coleta)
+                                        <button type="button" class="dropdown-item js-responder">
+                                            Responder
+                                            <span class="badge bg-danger ml-1">{{ $ano_referencia }}</span>
+                                        </button>
+                                        <a href="{{ route('dashboard.coletor-dados.index') }}" class="dropdown-item">
+                                            Coletor de Dados
+                                        </a>
+                                        @endif
+                                    </div>
+                                </div>
                                 @endif
                             </div>
                         </div>
@@ -245,6 +275,14 @@
 
 @push('css')
 <link rel="stylesheet" href="{{ asset('css/formulario-estatistico.css') }}">
+<style>
+    .fe-acoes-toolbar .dropdown-menu {
+        min-width: 12rem;
+    }
+    .fe-acoes-toolbar .dropdown-item {
+        padding: 0.6rem 1rem;
+    }
+</style>
 @endpush
 
 @push('js')
