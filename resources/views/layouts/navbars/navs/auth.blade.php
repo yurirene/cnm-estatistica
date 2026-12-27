@@ -9,7 +9,7 @@
         </a>
         <!-- Form -->
         <!-- User -->
-        <ul class="navbar-nav align-items-center ml-auto">
+        <ul class="navbar-nav align-items-center ml-auto d-none d-md-flex">
             <li class="nav-item dropdown">
                 <a class="nav-link pr-0"
                     href="#" role="button"
